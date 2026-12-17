@@ -50,8 +50,3 @@ when@prod:
             deprecation:
                 type: "null"
                 channels: [deprecation]
-            loggly:
-                type: loggly
-                token: '%env(LOGGLY_TOKEN)%'
-                level: error
-                tag: luft-jetzt
