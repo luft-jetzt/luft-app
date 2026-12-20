@@ -6,11 +6,11 @@ use App\Air\Geocoding\Guesser\CityGuesserInterface;
 use App\Air\Geocoding\RequestConverter\RequestConverterInterface;
 use App\Air\PollutionDataFactory\PollutionDataFactoryInterface;
 use App\Air\SeoPage\SeoPage;
+use App\Breadcrumbs\Breadcrumbs;
 use App\Entity\City;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\RouterInterface;
-use WhiteOctober\BreadcrumbsBundle\Model\Breadcrumbs;
 
 class DisplayController extends AbstractController
 {

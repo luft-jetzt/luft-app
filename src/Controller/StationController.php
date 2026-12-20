@@ -5,6 +5,7 @@ namespace App\Controller;
 use App\Air\PollutionDataFactory\HistoryDataFactoryInterface;
 use App\Air\PollutionDataFactory\PollutionDataFactory;
 use App\Air\SeoPage\SeoPageInterface;
+use App\Breadcrumbs\Breadcrumbs;
 use App\Entity\Station;
 use Carbon\Carbon;
 use Flagception\Bundle\FlagceptionBundle\Annotations\Feature;
@@ -12,7 +13,6 @@ use Symfony\Bridge\Doctrine\Attribute\MapEntity;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\RouterInterface;
-use WhiteOctober\BreadcrumbsBundle\Model\Breadcrumbs;
 
 class StationController extends AbstractController
 {
