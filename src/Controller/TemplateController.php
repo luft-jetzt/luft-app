@@ -3,13 +3,13 @@
 namespace App\Controller;
 
 use App\Air\SeoPage\SeoPage;
+use App\Breadcrumbs\Breadcrumbs;
 use App\Entity\City;
 use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\RouterInterface;
 use Symfony\WebpackEncoreBundle\Asset\EntrypointLookupCollectionInterface;
-use WhiteOctober\BreadcrumbsBundle\Model\Breadcrumbs;
 
 class TemplateController extends AbstractController
 {

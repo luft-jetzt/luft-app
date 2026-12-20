@@ -5,6 +5,7 @@ namespace App\Controller;
 use App\Air\Geocoding\Geocoder\GeocoderInterface;
 use App\Air\PollutionDataFactory\PollutionDataFactory;
 use App\Air\SeoPage\SeoPage;
+use App\Breadcrumbs\Breadcrumbs;
 use App\Entity\City;
 use App\Entity\Station;
 use App\Repository\StationRepository;
@@ -13,7 +14,6 @@ use Psr\Log\LoggerInterface;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\RouterInterface;
-use WhiteOctober\BreadcrumbsBundle\Model\Breadcrumbs;
 
 class CityController extends AbstractController
 {

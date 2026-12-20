@@ -10,7 +10,7 @@ use Symfony\Component\DependencyInjection\Reference;
 class PollutantCompilerPass implements CompilerPassInterface
 {
     #[\Override]
-    public function process(ContainerBuilder $container)
+    public function process(ContainerBuilder $container): void
     {
         if (!$container->has(PollutantListInterface::class)) {
             return;
