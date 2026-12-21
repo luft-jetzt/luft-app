@@ -59,7 +59,6 @@ class StationApiController extends AbstractApiController
      * <li><code>uba_de</code>: Umweltbundesamt</li>
      * <li><code>ld</code>: Sensor.Community</li>
      * <li><code>hqc</code>: HQCasanova</li>
-     * <li><code>owm</code>: OpenWeatherMap</li>
      * </ul>
      */
     #[OA\Tag(name: "Station")]
