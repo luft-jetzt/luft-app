@@ -1,0 +1,11 @@
+{# Ergänzt die Swagger-Oberfläche um die Pflichtlinks; alles andere kommt unverändert aus dem Bundle. #}
+{% extends '@!NelmioApiDoc/SwaggerUi/index.html.twig' %}
+
+{% block header %}
+    {{ parent() }}
+    <nav style="position: fixed; top: 0; left: 44px; z-index: 102; line-height: 70px; font-family: sans-serif; font-size: 14px;">
+        <a href="{{ path('frontpage') }}" style="color: #fff; margin-right: 16px;">luft.jetzt</a>
+        <a href="{{ path('impress') }}" style="color: #fff; margin-right: 16px;">Impressum</a>
+        <a href="{{ path('privacy') }}" style="color: #fff; margin-right: 16px;">Datenschutzerklärung</a>
+    </nav>
+{% endblock header %}
