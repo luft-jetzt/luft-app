@@ -6,6 +6,9 @@ nelmio_api_doc:
             version: '0.1'
         security:
             - Bearer: []
+    # Swagger-UI aus public/bundles/nelmioapidoc (assets:install) statt vom CDN jsDelivr ausliefern.
+    html_config:
+        assets_mode: bundle
     areas:
         path_patterns:
             - ^/api(?!/doc$)
