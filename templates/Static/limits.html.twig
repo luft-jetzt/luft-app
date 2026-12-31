@@ -14,7 +14,7 @@
             </tr>
         </thead>
         <tbody>
-            {% for limit in levels.levels|merge(['air_quality.list.more_than'|trans({'%limit%': last_limit})]) %}
+            {% for limit in levels.levels|merge(['air_quality.list.more_than'|trans({'%limit%': last_limit}, 'messages', 'de')]) %}
                 <tr>
                     <td><span class="tupfer stufe-{{ at_sky_level(loop.index) }}" aria-hidden="true"></span>{{ loop.index }}</td>
                     <td>{{ ('air_quality.index.' ~ loop.index ~ '.name')|trans([], 'messages', 'de') }}</td>
