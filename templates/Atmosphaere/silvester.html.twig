@@ -1,8 +1,5 @@
 {% extends 'Atmosphaere/base.html.twig' %}
 
-{% block sky_class %}sv-page{% endblock %}
-{% block theme_color %}#0e1430{% endblock %}
-
 {% set night = page.night %}
 {% set firstHour = night.hour(0) %}
 
@@ -23,19 +20,17 @@
     }|json_encode|raw }}</script>
 {% endblock %}
 
-{% block topbar %}
-    <header class="sv-top">
-        <a class="at-brand" href="{{ path('display') }}">luft<span>.jetzt</span></a>
-        <a class="sv-top__link" href="{{ path('display') }}">Ort suchen</a>
-    </header>
+{% block zurueck %}{{ include('Atmosphaere/_zurueck.html.twig', { ziel: path('frontpage'), nur_intern: true }) }}{% endblock %}
+{% block buehne_klasse %}buehne--text{% endblock %}
+
+{% block buehne %}
+    <h1 class="sv-title">Feinstaub an Silvester {{ night.label }}</h1>
+    <p class="sv-statement">{{ page.statement }}</p>
+    {% if page.notice %}<p class="sv-notice">{{ page.notice }}</p>{% endif %}
 {% endblock %}
 
-{% block content %}
-    <main class="sv">
-        <h1 class="sv-title">Feinstaub an Silvester {{ night.label }}</h1>
-        <p class="sv-statement">{{ page.statement }}</p>
-        {% if page.notice %}<p class="sv-notice">{{ page.notice }}</p>{% endif %}
-
+{% block blatt %}
+    <div class="sv">
         <div class="sv-chart" data-silvester-chart="{{ page.chartData|json_encode }}"></div>
 
         <div class="sv-text">
@@ -86,9 +81,7 @@
             </div>
         </details>
         <script>document.querySelector('.sv-details').open = false;</script>
-    </main>
+    </div>
 {% endblock %}
 
-{% block attribution %}
-    Messwerte des <a href="https://www.umweltbundesamt.de/">Umweltbundesamts</a>.
-{% endblock %}
+{% block attribution %}Messwerte vom <a href="https://www.umweltbundesamt.de/">Umweltbundesamt</a>.{% endblock %}

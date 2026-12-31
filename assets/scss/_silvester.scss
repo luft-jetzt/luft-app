@@ -1,49 +1,38 @@
 // Silvester-Seite und -Diagramm. Alle Farben, Strichstärken und die Schrift stehen als
 // Custom Properties hier oben: Für einen Umzug in ein anderes Layout reicht es, sie auf
 // .sv neu zu setzen. Das JS-Modul kennt nur Klassen, keine Farben.
-.sv-page, .sv {
-  --sv-ground: #0e1430;
-  --sv-ink: #ffffff;
-  --sv-ink-quiet: #b7bfd9;
-  --sv-font: var(--at-sans, system-ui, sans-serif);
+.sv {
+  --sv-ground: var(--blatt);
+  --sv-ink: var(--schrift);
+  --sv-ink-quiet: var(--schrift-leise);
+  --sv-font: var(--schriftart);
   --sv-size-small: 13px;
-  --sv-size-text: 16px;
-  --sv-size-statement: clamp(23px, 6.6vw, 34px);
+  --sv-size-text: var(--text);
 
-  --sv-curve: #ffc247;
+  --sv-curve: #c2470a;
   --sv-curve-width: 3.5px;
-  --sv-compare: #7f8ab3;
+  --sv-compare: #74818a;
   --sv-compare-width: 1.25px;
-  --sv-grid: #283052;
-  --sv-midnight: #7f8ab3;
+  --sv-grid: var(--linie);
+  --sv-midnight: #74818a;
   --sv-hairline: 1px;
   --sv-chart-height: clamp(270px, 40vh, 400px);
 }
+@media (prefers-color-scheme: dark) {
+  .sv { --sv-curve: #ffc247; --sv-compare: #87939b; --sv-midnight: #87939b; }
+}
 
 // ---------- Seite ----------
-html:has(.sv-page) { background: #0e1430; }
-.at-page.sv-page {
-  background: var(--sv-ground);
-  overflow: visible; // .at-sky setzt hidden; am body gilt das für das Fenster und sperrt das Scrollen.
-  &::before, &::after, .at-timewash { display: none; }
-  .at-shell { width: min(880px, 100%); }
-  .at-brand span { opacity: 1; color: var(--sv-ink-quiet); }
-  .at-foot__panel { padding: 0; background: none; border: 0; border-radius: 0; backdrop-filter: none; -webkit-backdrop-filter: none; color: var(--sv-ink-quiet); }
-  .at-foot__sisters { border: 0; font-size: var(--sv-size-small); }
-}
-.sv-top { display: flex; align-items: center; justify-content: space-between; }
-.sv-top a { padding-block: 10px; }
-.sv-top__link { color: var(--sv-ink-quiet); font-size: 15px; text-underline-offset: 3px; }
-
 .sv { font-family: var(--sv-font); color: var(--sv-ink); }
-.sv-title { margin: 22px 0 0; font-size: 15px; font-weight: 400; color: var(--sv-ink-quiet); }
-.sv-statement { margin: 6px 0 0; max-width: 24em; font-size: var(--sv-size-statement); font-weight: 600; line-height: 1.2; letter-spacing: -0.015em; text-wrap: balance; }
-.sv-notice { margin: 10px 0 0; font-size: 15px; line-height: 1.45; color: var(--sv-ink-quiet); }
-.sv-text { max-width: 38em; margin-top: 18px; font-size: var(--sv-size-text); line-height: 1.5; p { margin: 0 0 10px; } }
+.sv-title { font-size: var(--gross); font-weight: 600; line-height: 1.2; }
+.sv-statement { margin-top: 10px; max-width: 18em; font-size: min(7.6cqi, 3rem); font-weight: 700; line-height: 1.12; letter-spacing: -0.025em; text-wrap: balance; }
+.sv-notice { margin-top: 14px; font-size: var(--text); }
+.sv-text { margin-top: 18px; font-size: var(--sv-size-text); line-height: 1.5; p { margin: 0 0 10px; } }
 .sv-text .sv-method { font-size: 14px; color: var(--sv-ink-quiet); a { color: inherit; text-underline-offset: 2px; } }
+@media (min-width: 900px) { .sv-statement { font-size: min(5.6cqi, 4rem); } }
 
 // ---------- Diagramm ----------
-.sv-chart { margin-top: 18px; min-height: calc(var(--sv-chart-height) + 60px); }
+.sv-chart { min-height: calc(var(--sv-chart-height) + 60px); }
 
 // Feste Höhe, damit das Diagramm beim Ablesen nicht springt.
 .sv-readout { height: 60px; display: flex; flex-direction: column; justify-content: center; font-size: var(--sv-size-small); line-height: 1.35; color: var(--sv-ink-quiet); }
@@ -86,7 +75,7 @@ html:has(.sv-page) { background: #0e1430; }
 
 // ---------- Tabelle ----------
 .sv-details { margin-top: 8px; font-size: 15px; }
-.sv-details summary { padding: 10px 0; cursor: pointer; }
+.sv-details summary { min-height: 44px; padding: 10px 0; cursor: pointer; }
 .sv-tablewrap { overflow-x: auto; }
 .sv-table {
   width: 100%; max-width: 38em; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums;
