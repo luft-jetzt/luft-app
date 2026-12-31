@@ -322,6 +322,15 @@ function initTimeAgo() {
     });
 }
 
+// Silvester-Diagramm (/silvester): eigenes kleines SVG-Modul, nur dort nachgeladen.
+async function initSilvesterChart() {
+    const el = document.querySelector('[data-silvester-chart]');
+    if (!el) return;
+
+    const { default: createSilvesterChart } = await import('./modules/SilvesterChart');
+    createSilvesterChart(el, JSON.parse(el.dataset.silvesterChart));
+}
+
 function initTimeOfDay() {
     const h = new Date().getHours();
     let bucket = 'day';
@@ -331,6 +340,6 @@ function initTimeOfDay() {
     document.body.classList.add('at-time-' + bucket);
 }
 
-function init() { initTimeOfDay(); initGeolocation(); initSearch(); initMaps(); initOverviewMap(); initTimeAgo(); }
+function init() { initTimeOfDay(); initGeolocation(); initSearch(); initMaps(); initOverviewMap(); initSilvesterChart(); initTimeAgo(); }
 if (document.readyState !== 'loading') init();
 else document.addEventListener('DOMContentLoaded', init);

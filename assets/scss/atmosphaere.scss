@@ -353,3 +353,6 @@ h1.at-hero__idx { margin: 0; font-weight: 400; }
 .at-time-dusk  .at-timewash { background: linear-gradient(180deg, rgba(60,48,80,0.28), rgba(228,140,80,0.20)); }
 .at-time-night .at-timewash { background: linear-gradient(180deg, rgba(6,10,30,0.62), rgba(14,20,46,0.5)); }
 @media (prefers-reduced-motion: reduce) { .at-timewash { transition: none; } }
+
+// ---------- Silvester (/silvester) ------------------------------------------
+@import "silvester";

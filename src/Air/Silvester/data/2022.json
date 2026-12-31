@@ -1,0 +1,29 @@
+{
+    "year": 2022,
+    "hours": [
+        {"hour":-12,"stations":354,"median":4,"p90":8,"max":40,"maxStation":"München/Landshuter Allee"},
+        {"hour":-11,"stations":354,"median":5,"p90":9,"max":43,"maxStation":"München/Stachus"},
+        {"hour":-10,"stations":355,"median":5,"p90":10,"max":40,"maxStation":"Tübingen Mühlstraße"},
+        {"hour":-9,"stations":354,"median":5,"p90":12,"max":43,"maxStation":"München/Landshuter Allee"},
+        {"hour":-8,"stations":355,"median":6,"p90":15,"max":51,"maxStation":"Stendal Stadtsee"},
+        {"hour":-7,"stations":357,"median":7,"p90":18,"max":96,"maxStation":"Kelheim/Regensburger Straße"},
+        {"hour":-6,"stations":355,"median":9,"p90":28,"max":138,"maxStation":"Augsburg/LfU"},
+        {"hour":-5,"stations":356,"median":11,"p90":28,"max":198,"maxStation":"Kelheim/Regensburger Straße"},
+        {"hour":-4,"stations":356,"median":12,"p90":34,"max":194,"maxStation":"Ingolstadt/Münchener Str."},
+        {"hour":-3,"stations":357,"median":13,"p90":37,"max":235,"maxStation":"Ingolstadt/Münchener Str."},
+        {"hour":-2,"stations":357,"median":15,"p90":43,"max":397,"maxStation":"Kulmbach/Konrad-Adenauer-Straße"},
+        {"hour":-1,"stations":357,"median":16,"p90":51,"max":181,"maxStation":"Ingolstadt/Münchener Str."},
+        {"hour":0,"stations":345,"median":76,"p90":389,"max":1943,"maxStation":"Mainz-Mombach"},
+        {"hour":1,"stations":352,"median":32,"p90":176,"max":1419,"maxStation":"Ingolstadt/Münchener Str."},
+        {"hour":2,"stations":351,"median":23,"p90":109,"max":772,"maxStation":"Landshut/Podewilsstraße"},
+        {"hour":3,"stations":351,"median":20,"p90":66,"max":647,"maxStation":"Ingolstadt/Münchener Str."},
+        {"hour":4,"stations":351,"median":17,"p90":47,"max":444,"maxStation":"Ingolstadt/Münchener Str."},
+        {"hour":5,"stations":351,"median":16,"p90":40,"max":303,"maxStation":"Ingolstadt/Münchener Str."},
+        {"hour":6,"stations":351,"median":15,"p90":33,"max":433,"maxStation":"Landshut/Podewilsstraße"},
+        {"hour":7,"stations":351,"median":14,"p90":26,"max":328,"maxStation":"Landshut/Podewilsstraße"},
+        {"hour":8,"stations":351,"median":13,"p90":23,"max":264,"maxStation":"Ingolstadt/Münchener Str."},
+        {"hour":9,"stations":351,"median":12,"p90":22,"max":179,"maxStation":"Ingolstadt/Münchener Str."},
+        {"hour":10,"stations":351,"median":12,"p90":20,"max":129,"maxStation":"Ingolstadt/Münchener Str."},
+        {"hour":11,"stations":350,"median":12,"p90":19,"max":99,"maxStation":"Landshut/Podewilsstraße"}
+    ]
+}

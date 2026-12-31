@@ -34,4 +34,15 @@ class ControllerTest extends WebTestCase
         $this->assertEquals(200, $client->getResponse()->getStatusCode());
         $this->assertSelectorTextContains('html h2', 'Datenschutzerklärung');
     }
+
+    public function testSilvesterPage(): void
+    {
+        $client = static::createClient();
+
+        $client->request('GET', '/silvester');
+
+        $this->assertEquals(200, $client->getResponse()->getStatusCode());
+        $this->assertSelectorTextContains('h1', 'Feinstaub an Silvester');
+        $this->assertSelectorCount(24, '.sv-table tbody tr');
+    }
 }

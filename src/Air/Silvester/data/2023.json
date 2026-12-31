@@ -1,0 +1,29 @@
+{
+    "year": 2023,
+    "hours": [
+        {"hour":-12,"stations":352,"median":6,"p90":11,"max":57,"maxStation":"Klingenthal"},
+        {"hour":-11,"stations":349,"median":6,"p90":11,"max":45,"maxStation":"Klingenthal"},
+        {"hour":-10,"stations":351,"median":5,"p90":11,"max":32,"maxStation":"Weimar Steubenstr."},
+        {"hour":-9,"stations":351,"median":6,"p90":11,"max":35,"maxStation":"Wittenberg/Dessauer Strasse"},
+        {"hour":-8,"stations":354,"median":7,"p90":13,"max":51,"maxStation":"Schmücke"},
+        {"hour":-7,"stations":354,"median":8,"p90":17,"max":39,"maxStation":"Kelheim/Regensburger Straße"},
+        {"hour":-6,"stations":354,"median":9,"p90":22,"max":77,"maxStation":"Berlin Frankfurter Allee"},
+        {"hour":-5,"stations":354,"median":9,"p90":22,"max":246,"maxStation":"Augsburg/Bourges-Platz"},
+        {"hour":-4,"stations":354,"median":9,"p90":28,"max":87,"maxStation":"Berlin Frankfurter Allee"},
+        {"hour":-3,"stations":354,"median":9,"p90":27,"max":110,"maxStation":"Stendal Stadtsee"},
+        {"hour":-2,"stations":354,"median":9,"p90":28,"max":106,"maxStation":"Dresden-Bergstr."},
+        {"hour":-1,"stations":353,"median":11,"p90":33,"max":229,"maxStation":"Berlin Silbersteinstraße 1"},
+        {"hour":0,"stations":346,"median":68.5,"p90":281,"max":936,"maxStation":"Nürnberg/Von-der-Tann-Straße"},
+        {"hour":1,"stations":350,"median":26,"p90":116,"max":540,"maxStation":"Bremen-Mitte"},
+        {"hour":2,"stations":350,"median":15,"p90":44,"max":291,"maxStation":"Dresden-Nord"},
+        {"hour":3,"stations":349,"median":12,"p90":30,"max":155,"maxStation":"Berlin Frankfurter Allee"},
+        {"hour":4,"stations":349,"median":11,"p90":25,"max":80,"maxStation":"Berlin Frankfurter Allee"},
+        {"hour":5,"stations":349,"median":10,"p90":23,"max":44,"maxStation":"Dresden-Nord"},
+        {"hour":6,"stations":350,"median":10,"p90":20,"max":43,"maxStation":"Oberaudorf/Inntal-Autobahn"},
+        {"hour":7,"stations":350,"median":10,"p90":17,"max":38,"maxStation":"Oberaudorf/Inntal-Autobahn"},
+        {"hour":8,"stations":350,"median":8,"p90":16,"max":40,"maxStation":"Oberaudorf/Inntal-Autobahn"},
+        {"hour":9,"stations":350,"median":8,"p90":14,"max":32,"maxStation":"Passau/Stelzhamerstraße"},
+        {"hour":10,"stations":348,"median":7,"p90":13,"max":29,"maxStation":"Saarbrücken-Verkehr"},
+        {"hour":11,"stations":350,"median":7,"p90":12,"max":27,"maxStation":"Saarbrücken-Verkehr"}
+    ]
+}
