@@ -31,7 +31,8 @@ class CityGuesser extends AbstractGuesser implements CityGuesserInterface
             return null;
         }
 
-        if (!$addressCollection || !$addressCollection->first() || (!$addressCollection->first()->getLocality() && !$addressCollection->first()->getSubLocality())) {
+        // first() wirft bei einer leeren Sammlung, etwa für einen Punkt auf dem Meer.
+        if ($addressCollection->isEmpty()) {
             return null;
         }
 
