@@ -10,7 +10,7 @@ final readonly class AirVerdict
      * @param list<Measurement>  $measurements ein Wert je Schadstoff
      * @param list<StationLevel> $stations     nach Entfernung
      * @param list<Measurement>  $farther      Werte außerhalb des Umkreises, zählen nicht zum Urteil
-     * @param Measurement|null   $nearest      nächstgelegene Messung, auch außerhalb des Umkreises
+     * @param Measurement|null   $nearest      nächstgelegener bewerteter Messwert, auch außerhalb des Umkreises
      */
     public function __construct(
         public int $level,

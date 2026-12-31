@@ -90,7 +90,7 @@
                     <li>
                         <a class="zeile" href="{{ path('station', { stationCode: messung.station.stationCode }) }}">
                             <span class="tupfer stufe-{{ messung.level }}" aria-hidden="true"></span>
-                            <span class="zeile__haupt"><b>{{ at_pollutant_name(messung.pollutant) }}</b><span class="leise">{{ at_verdict(messung.level) }}, {{ messung.distance|number_format(0, ',', '.') }} km, {{ at_station_name(messung.station) }}</span></span>
+                            <span class="zeile__haupt"><b>{{ at_pollutant_name(messung.pollutant) }}</b><span class="leise">{% if messung.level %}{{ at_verdict(messung.level) }}, {% endif %}{{ messung.distance|number_format(0, ',', '.') }} km, {{ at_station_name(messung.station) }}</span></span>
                             {{ b.wert(messung) }}
                         </a>
                     </li>
@@ -129,8 +129,13 @@
    frische Werte kann also trotzdem in der Nähe stehen. Der Text behauptet deshalb nichts darüber. #}
 {% macro ortsurteil(name, verdict, vorsatz = '') %}
     {% import _self as b %}
-    {% if verdict.level or not verdict.nearest %}
+    {% if verdict.level %}
         {{ b.urteil(name, verdict.level, vorsatz) }}
+    {% elseif verdict.measurements %}
+        {# Nur UV-Index, Temperatur oder veraltete Werte: Die stehen darunter, ergeben aber kein Urteil. #}
+        {{ b.urteil(name, 0, vorsatz, 'Keine aktuellen Luftwerte', verdict.nearest ? 'Die nächste Station mit aktuellen Schadstoffwerten, ' ~ at_station_name(verdict.nearest.station) ~ ', ist ' ~ verdict.nearest.distance|number_format(0, ',', '.') ~ ' km entfernt.' : 'Ohne sie gibt es kein Urteil über die Luft.') }}
+    {% elseif not verdict.nearest %}
+        {{ b.urteil(name, 0, vorsatz) }}
     {% else %}
         {{ b.urteil(name, 0, vorsatz, 'Keine aktuellen Werte in der Nähe', 'Die nächste Station mit aktuellen Werten, ' ~ at_station_name(verdict.nearest.station) ~ ', ist ' ~ verdict.nearest.distance|number_format(0, ',', '.') ~ ' km entfernt.') }}
     {% endif %}

@@ -99,7 +99,7 @@ LIMIT 10';
      * Liefert je Station und Schadstoff den jüngsten Messwert aus der Materialized View
      * current_data für die Übersichtskarte (siehe docs/sql/current_data-matview.sql).
      *
-     * @param string|null $pollutantIdentifier Karten-Identifier aus MapStationFactory::POLLUTANT_IDS, null = alle
+     * @param string|null $pollutantIdentifier Karten-Identifier aus MapStationFactory::POLLUTANT_IDS, null = alle Luftschadstoffe
      * @param bool        $officialOnly        nur amtliche Stationen (UBA + BfS/DWD-Präfixe)
      * @param array|null  $bbox                [west, süd, ost, nord] in Grad
      */
@@ -136,9 +136,9 @@ LIMIT 10';
 
             $whereList[] = sprintf('pollutant IN (%s)', implode(', ', $placeholderList));
         } else {
-            // CO2 ist eine Langzeitmessung (in der MV bis zu 14 Tage alt) und gehört nicht auf die Karte
-            $whereList[] = 'pollutant != ?';
-            $parameterList[] = PollutantInterface::POLLUTANT_CO2;
+            // Der Gesamtwert steht wie das Urteil der Seiten nur für Luftschadstoffe, siehe AirVerdictFactory.
+            $whereList[] = 'pollutant NOT IN (?, ?, ?, ?)';
+            array_push($parameterList, PollutantInterface::POLLUTANT_CO2, PollutantInterface::POLLUTANT_UVINDEX, PollutantInterface::POLLUTANT_UVINDEXMAX, PollutantInterface::POLLUTANT_TEMPERATURE);
         }
 
         if ($officialOnly) {

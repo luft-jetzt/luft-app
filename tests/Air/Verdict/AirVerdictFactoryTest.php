@@ -8,6 +8,7 @@ use App\Air\AirQuality\PollutionLevel\NO2Level;
 use App\Air\AirQuality\PollutionLevel\O3Level;
 use App\Air\AirQuality\PollutionLevel\PM10Level;
 use App\Air\AirQuality\PollutionLevel\PM25Level;
+use App\Air\AirQuality\PollutionLevel\TemperatureLevel;
 use App\Air\AirQuality\PollutionLevel\UVIndexLevel;
 use App\Air\AirQuality\PollutionLevel\UVIndexMaxLevel;
 use App\Air\Pollutant\PollutantInterface;
@@ -179,7 +180,6 @@ class AirVerdictFactoryTest extends TestCase
         yield 'PM10 bis 100' => [4, PollutantInterface::POLLUTANT_PM10, 100];
         yield 'PM10 über 100' => [5, PollutantInterface::POLLUTANT_PM10, 120];
         yield 'Ozon über 240' => [5, PollutantInterface::POLLUTANT_O3, 260];
-        yield 'UV-Index ohne sechste Stufe' => [3, PollutantInterface::POLLUTANT_UVINDEX, 12];
     }
 
     public function testUvIndexAndDailyMaximumShareOneRow(): void
@@ -191,8 +191,36 @@ class AirVerdictFactoryTest extends TestCase
         ]);
 
         $this->assertSame(['uvindex'], $this->identifiers($verdict->measurements));
-        $this->assertSame(1, $verdict->level);
-        $this->assertSame(1, $verdict->stations[0]->level, 'Die Liste zeigt dieselbe Stufe wie das Urteil');
+        $this->assertSame(0.5, $verdict->measurements[0]->value);
+    }
+
+    #[DataProvider('unratedPollutants')]
+    public function testUvIndexAndTemperatureAreShownButNeverRated(int $pollutant, float $value, string $identifier): void
+    {
+        $station = $this->createStation('DENI001', 2);
+        $alone = $this->createForCoord([$this->createData($station, $pollutant, $value)]);
+
+        $this->assertSame(0, $alone->level);
+        $this->assertSame([$identifier], $this->identifiers($alone->measurements));
+        $this->assertFalse($alone->measurements[0]->outdated);
+        $this->assertNull($alone->nearest, 'Nur ein bewerteter Wert taugt als nächste Station');
+
+        $withPm10 = [$this->createData($station, $pollutant, $value), $this->createData($station, PollutantInterface::POLLUTANT_PM10, 5)];
+
+        foreach ([$this->createForCoord($withPm10), $this->createFactory()->createForStation($station, $withPm10), $this->createFactory()->createForStations([$withPm10])] as $verdict) {
+            $this->assertSame(1, $verdict->level);
+            $this->assertSame(1, $verdict->stations[0]->level);
+            $this->assertSame(['pm10'], $this->identifiers($verdict->getDecisive()));
+            $this->assertSame(['pm10', $identifier], $this->identifiers($verdict->measurements));
+        }
+    }
+
+    /** @return iterable<string, array{int, float, string}> */
+    public static function unratedPollutants(): iterable
+    {
+        yield 'UV-Index' => [PollutantInterface::POLLUTANT_UVINDEX, 12, 'uvindex'];
+        yield 'UV-Tageshöchstwert' => [PollutantInterface::POLLUTANT_UVINDEXMAX, 12, 'uvindex_max'];
+        yield 'Temperatur' => [PollutantInterface::POLLUTANT_TEMPERATURE, 38, 'temperature'];
     }
 
     public function testValuesOlderThanADayAreShownButNotRated(): void
@@ -261,7 +289,7 @@ class AirVerdictFactoryTest extends TestCase
     {
         $calculator = new AirQualityCalculator();
 
-        foreach ([new PM10Level(), new PM25Level(), new O3Level(), new NO2Level(), new CO2Level(), new UVIndexLevel(), new UVIndexMaxLevel()] as $level) {
+        foreach ([new PM10Level(), new PM25Level(), new O3Level(), new NO2Level(), new CO2Level(), new UVIndexLevel(), new UVIndexMaxLevel(), new TemperatureLevel()] as $level) {
             $calculator->addPollutionLevel($level);
         }
 
