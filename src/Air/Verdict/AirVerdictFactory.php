@@ -17,6 +17,7 @@ use Psr\Clock\ClockInterface;
  *
  * Regeln:
  * - CO2 zählt nie: Es ist eine Langzeitmessung vom Mauna Loa und sagt nichts über die Luft vor Ort.
+ * - UV-Index und Temperatur zählen nie: Sie werden als Messwert gezeigt, sagen aber nichts über Schadstoffe in der Luft.
  * - Um eine Koordinate zählt nur, was höchstens RADIUS_KM entfernt gemessen wurde.
  * - Je Schadstoff zählt ein Wert, der der nächsten Station. Liegen eine amtliche Station und ein
  *   Bürgersensor beide unter OFFICIAL_PREFERENCE_KM, gewinnt die amtliche.
@@ -34,6 +35,9 @@ class AirVerdictFactory
     public const int OUTDATED_AFTER_SECONDS = 86400;
 
     private const string CO2 = 'co2';
+
+    /** Werte ohne Stufe: Sie stehen in der Liste, zählen aber nicht zum Urteil. */
+    private const array UNRATED = [self::CO2, 'uvindex', 'uvindex_max', 'temperature'];
 
     /** Der aktuelle UV-Index und sein Tageshöchstwert teilen sich eine Zeile. */
     private const array SHARED_ROW = ['uvindex_max' => 'uvindex'];
@@ -69,7 +73,7 @@ class AirVerdictFactory
             array_values($nearRows),
             $this->createStationLevels($near),
             array_values($farRows),
-            $measurements[0] ?? null,
+            array_values(array_filter($measurements, static fn (Measurement $m): bool => $m->isRated()))[0] ?? null,
         );
     }
 
@@ -133,9 +137,9 @@ class AirVerdictFactory
         /** @var PollutantViewModel $viewModel */
         foreach (array_merge([], ...array_values($viewModels)) as $viewModel) {
             $data = $viewModel->getData();
-            $isCo2 = self::CO2 === $viewModel->getPollutant()->getIdentifier();
-            $outdated = !$isCo2 && $data->getDateTime()->getTimestamp() < $outdatedBefore;
-            $level = $isCo2 || $outdated ? 0 : $this->calculateLevel($viewModel);
+            $identifier = $viewModel->getPollutant()->getIdentifier();
+            $outdated = self::CO2 !== $identifier && $data->getDateTime()->getTimestamp() < $outdatedBefore;
+            $level = $outdated || in_array($identifier, self::UNRATED, true) ? 0 : $this->calculateLevel($viewModel);
 
             $measurements[] = new Measurement(
                 $viewModel->getPollutant(),

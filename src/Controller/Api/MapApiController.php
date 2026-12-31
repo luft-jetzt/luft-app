@@ -28,7 +28,7 @@ class MapApiController extends AbstractApiController
         parameters: [
             new OA\Parameter(
                 name: "pollutant",
-                description: "Schadstoff-Filter: all (Gesamtindex) oder pm10, pm25, no2, o3, so2, co, uvindex, temperature",
+                description: "Schadstoff-Filter: all (Gesamtindex aus den Luftschadstoffen) oder pm10, pm25, no2, o3, so2, co, uvindex, temperature",
                 in: "query",
                 required: false
             ),

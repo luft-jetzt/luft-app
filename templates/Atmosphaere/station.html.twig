@@ -40,6 +40,8 @@
 {% block buehne %}
     {% if hat_co2 and not verdict.level %}
         {{ b.urteil(name, 0, 'Messstation', 'Ohne Urteil', 'Diese Station misst Kohlenstoffdioxid. Das sagt nichts über die Luftqualität vor Ort.') }}
+    {% elseif not verdict.level and verdict.measurements|filter(m => not m.outdated) %}
+        {{ b.urteil(name, 0, voller_name starts with 'Messstation' ? 'Messstation' : '', 'Ohne Urteil', 'Diese Station liefert gerade keine Schadstoffwerte.') }}
     {% elseif verdict.measurements and not verdict.level %}
         {{ b.urteil(name, 0, voller_name starts with 'Messstation' ? 'Messstation' : '', 'Keine aktuellen Werte', 'Die letzte Messung ist älter als ein Tag.') }}
     {% else %}

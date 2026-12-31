@@ -82,7 +82,7 @@ Webpack Encore. All public pages use one page scaffold, without Bootstrap or jQu
   `AtmosphaereTwigExtension::SKY_COLOR` for `theme-color`; a test keeps both in sync.
 - `assets/js/atmosphaere.js` with modules for search, location, maps (Leaflet, loaded on demand) and time.
 
-The verdict shown on HTML pages comes from `src/Air/Verdict/` (`AirVerdictFactory` documents the rules: no CO2,
+The verdict shown on HTML pages comes from `src/Air/Verdict/` (`AirVerdictFactory` documents the rules: no CO2, UV index or temperature,
 25 km radius, one value per pollutant). The API below `/api` keeps using `PollutionDataFactory` and ends at level 5;
 `HighestLimit` adds the sixth LQI level ("sehr schlecht") for display only, on the map in `StationMap.js`.
 
