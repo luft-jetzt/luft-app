@@ -102,6 +102,7 @@ export async function initOverviewMap() {
     const selectionElement = document.querySelector('[data-karte-auswahl]');
     const errorElement = document.querySelector('[data-karte-fehler]');
     const hint = selectionElement.firstElementChild;
+    const hintText = hint.textContent;
 
     const map = L.map(element, { preferCanvas: true, attributionControl: false, zoomControl: false, zoomSnap: 0.25, zoomDelta: 1 });
     const wide = window.matchMedia('(min-width: 900px)');
@@ -116,6 +117,7 @@ export async function initOverviewMap() {
 
     let pollutant = 'all';
     let official = [];
+    let officialLoaded = false;
     let sensors = [];
     let selected = null;
     let officialRequest = null;
@@ -186,8 +188,17 @@ export async function initOverviewMap() {
         });
     }
 
+    // Ohne Punkte gibt es nichts zu tippen: dann sagen, dass zur gewählten Angabe Werte fehlen.
+    function renderHint() {
+        const empty = officialLoaded && !official.length && !sensors.length;
+        const label = pollutant === 'all' ? '' : document.querySelector('[data-schadstoff][aria-pressed=true]').textContent + ': ';
+        const text = empty ? label + 'Gerade liegen keine amtlichen Werte vor.' : hintText;
+        if (hint.textContent !== text) hint.textContent = text;
+        if (!hint.isConnected) selectionElement.replaceChildren(hint);
+    }
+
     function renderSelection() {
-        if (!selected) { selectionElement.replaceChildren(hint); return; }
+        if (!selected) { renderHint(); return; }
 
         const link = document.createElement('a');
         link.className = 'zeile';
@@ -235,7 +246,7 @@ export async function initOverviewMap() {
         if (officialRequest) officialRequest.abort();
         officialRequest = new AbortController();
         load({ scope: 'official' }, officialRequest.signal)
-            .then((geo) => { showError(''); official = toPoints(geo, limits, () => true); refresh(); })
+            .then((geo) => { showError(''); official = toPoints(geo, limits, () => true); officialLoaded = true; refresh(); })
             .catch((error) => { if (error.name !== 'AbortError') showError('Die Stationsdaten konnten gerade nicht geladen werden.'); });
     };
 
