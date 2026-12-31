@@ -79,15 +79,19 @@ class StationController extends AbstractController
             'station' => $station,
             'history' => $history,
             'today' => $clock->now()->setTimezone($history->period->from->getTimezone()),
-            'lastMeasuredAt' => $history->isEmpty() ? $this->findLastMeasuredAt($station, $dataRepository, $history->period) : null,
+            'lastMeasuredAt' => $history->isEmpty() ? $this->findLastMeasuredAt($station, $dataRepository, $clock->now()->setTimezone($history->period->from->getTimezone())) : null,
         ]);
     }
 
-    /** Zeitpunkt der jüngsten Messung in deutscher Zeit, damit eine leere Seite zu vorhandenen Werten führen kann. */
-    private function findLastMeasuredAt(Station $station, DataRepository $dataRepository, HistoryPeriod $period): ?\DateTimeImmutable
+    /**
+     * Zeitpunkt der jüngsten Messung in deutscher Zeit, damit eine leere Seite zu vorhandenen Werten führen kann.
+     * Werte mit einem Zeitpunkt in der Zukunft zählen nicht: Der Zeitraum endet jetzt, der Link führte wieder ins Leere.
+     */
+    private function findLastMeasuredAt(Station $station, DataRepository $dataRepository, \DateTimeImmutable $now): ?\DateTimeImmutable
     {
-        $times = array_map(static fn (Data $data): \DateTimeInterface => $data->getDateTime(), $dataRepository->findCurrentDataForStation($station));
+        $timestamps = array_map(static fn (Data $data): int => $data->getDateTime()->getTimestamp(), $dataRepository->findCurrentDataForStation($station));
+        $timestamps = array_filter($timestamps, static fn (int $timestamp): bool => $timestamp <= $now->getTimestamp());
 
-        return $times ? $period->from->setTimestamp(max($times)->getTimestamp()) : null;
+        return $timestamps ? $now->setTimestamp(max($timestamps)) : null;
     }
 }

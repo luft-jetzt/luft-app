@@ -98,6 +98,19 @@ class StationHistoryTest extends WebTestCase
         $this->assertSame(['0 Gut, 12'], $this->rows());
     }
 
+    public function testValuesFromTheFutureAreNoLastMeasurement(): void
+    {
+        $this->createStation([
+            [PollutantInterface::POLLUTANT_PM10, '2026-12-31 18:00:00', 12],
+            [PollutantInterface::POLLUTANT_O3, '2026-05-04 10:00:00', 12],
+        ]);
+
+        $this->client->request('GET', self::PATH);
+
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorTextContains('.blatt', 'am 4. Mai 2026 gemessen');
+    }
+
     #[DataProvider('oddQueries')]
     public function testOddParametersNeverFail(string $query): void
     {
