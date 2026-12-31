@@ -29,7 +29,7 @@ class PollutantList implements PollutantListInterface
 
         /** @var PollutantInterface $pollutant */
         foreach ($this->list as $pollutant) {
-            $pollutantId = constant(sprintf('App\\Air\\Pollutant\\PollutantInterface::POLLUTANT_%s', strtoupper($pollutant->getIdentifier())));
+            $pollutantId = constant(sprintf('App\\Air\\Pollutant\\PollutantInterface::POLLUTANT_%s', strtoupper(str_replace('_', '', $pollutant->getIdentifier()))));
 
             $pollutantsListWithIds[$pollutantId] = $pollutant;
         }
