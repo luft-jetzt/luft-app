@@ -36,9 +36,6 @@ class AirVerdictFactory
 
     private const string CO2 = 'co2';
 
-    /** Werte ohne Stufe: Sie stehen in der Liste, zählen aber nicht zum Urteil. */
-    private const array UNRATED = [self::CO2, 'uvindex', 'uvindex_max', 'temperature'];
-
     /** Der aktuelle UV-Index und sein Tageshöchstwert teilen sich eine Zeile. */
     private const array SHARED_ROW = ['uvindex_max' => 'uvindex'];
 
@@ -139,7 +136,7 @@ class AirVerdictFactory
             $data = $viewModel->getData();
             $identifier = $viewModel->getPollutant()->getIdentifier();
             $outdated = self::CO2 !== $identifier && $data->getDateTime()->getTimestamp() < $outdatedBefore;
-            $level = $outdated || in_array($identifier, self::UNRATED, true) ? 0 : $this->calculateLevel($viewModel);
+            $level = $outdated ? 0 : DisplayLevel::calculate($this->airQualityCalculator->getPollutionLevels()[$identifier], $data);
 
             $measurements[] = new Measurement(
                 $viewModel->getPollutant(),
@@ -154,13 +151,6 @@ class AirVerdictFactory
         }
 
         return $measurements;
-    }
-
-    private function calculateLevel(PollutantViewModel $viewModel): int
-    {
-        $pollutionLevel = $this->airQualityCalculator->getPollutionLevels()[$viewModel->getPollutant()->getIdentifier()];
-
-        return HighestLimit::isExceeded($pollutionLevel, $viewModel->getData()->getValue()) ? HighestLimit::LEVEL : $viewModel->getPollutionLevel();
     }
 
     /**
