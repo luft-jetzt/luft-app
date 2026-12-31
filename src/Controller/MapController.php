@@ -2,7 +2,9 @@
 
 namespace App\Controller;
 
+use App\Air\AirQuality\Calculator\AirQualityCalculatorInterface;
 use App\Air\SeoPage\SeoPage;
+use App\Air\Verdict\HighestLimit;
 use Symfony\Component\HttpFoundation\Response;
 
 class MapController extends AbstractController
@@ -23,7 +25,7 @@ class MapController extends AbstractController
         ['identifier' => 'temperature', 'label' => 'Temperatur'],
     ];
 
-    public function indexAction(SeoPage $seoPage): Response
+    public function indexAction(SeoPage $seoPage, AirQualityCalculatorInterface $airQualityCalculator): Response
     {
         $seoPage
             ->setStandardPreviewPhoto()
@@ -32,6 +34,8 @@ class MapController extends AbstractController
 
         return $this->render('Atmosphaere/map.html.twig', [
             'pollutants' => self::POLLUTANT_CHIPS,
+            // Die API endet bei Stufe 4; darüber hebt die Karte den angezeigten Wert selbst auf 5.
+            'highestLimits' => array_filter(array_map(HighestLimit::of(...), $airQualityCalculator->getPollutionLevels())),
         ]);
     }
 }

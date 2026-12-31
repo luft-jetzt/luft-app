@@ -2,6 +2,7 @@
 
 namespace App\Air\Verdict;
 
+use App\Air\AirQuality\Calculator\AirQualityCalculatorInterface;
 use App\Air\ViewModel\PollutantViewModel;
 use App\Air\ViewModelFactory\PollutantViewModelFactoryInterface;
 use App\Entity\Data;
@@ -19,6 +20,7 @@ use Psr\Clock\ClockInterface;
  * - Um eine Koordinate zählt nur, was höchstens RADIUS_KM entfernt gemessen wurde.
  * - Je Schadstoff zählt ein Wert, der der nächsten Station. Liegen eine amtliche Station und ein
  *   Bürgersensor beide unter OFFICIAL_PREFERENCE_KM, gewinnt die amtliche.
+ * - Über dem obersten Grenzwert gilt die sechste Stufe {@see HighestLimit}.
  * - Werte, die älter als OUTDATED_AFTER_SECONDS sind, werden gezeigt, aber nicht bewertet.
  */
 class AirVerdictFactory
@@ -40,6 +42,7 @@ class AirVerdictFactory
 
     public function __construct(
         private readonly PollutantViewModelFactoryInterface $pollutantViewModelFactory,
+        private readonly AirQualityCalculatorInterface $airQualityCalculator,
         private readonly AtmosphaereTwigExtension $atmosphaereTwigExtension,
         private readonly ClockInterface $clock,
     ) {
@@ -132,7 +135,7 @@ class AirVerdictFactory
             $data = $viewModel->getData();
             $isCo2 = self::CO2 === $viewModel->getPollutant()->getIdentifier();
             $outdated = !$isCo2 && $data->getDateTime()->getTimestamp() < $outdatedBefore;
-            $rated = !$isCo2 && !$outdated;
+            $level = $isCo2 || $outdated ? 0 : $this->calculateLevel($viewModel);
 
             $measurements[] = new Measurement(
                 $viewModel->getPollutant(),
@@ -140,13 +143,20 @@ class AirVerdictFactory
                 $data->getValue(),
                 $data->getDateTime(),
                 $viewModel->getDistance(),
-                $rated ? $this->atmosphaereTwigExtension->skyLevel($viewModel->getPollutionLevel()) : 0,
-                $rated ? $viewModel->getPollutionLevel() : 0,
+                $this->atmosphaereTwigExtension->skyLevel($level),
+                $level,
                 $outdated,
             );
         }
 
         return $measurements;
+    }
+
+    private function calculateLevel(PollutantViewModel $viewModel): int
+    {
+        $pollutionLevel = $this->airQualityCalculator->getPollutionLevels()[$viewModel->getPollutant()->getIdentifier()];
+
+        return HighestLimit::isExceeded($pollutionLevel, $viewModel->getData()->getValue()) ? HighestLimit::LEVEL : $viewModel->getPollutionLevel();
     }
 
     /**

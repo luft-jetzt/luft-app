@@ -20,6 +20,7 @@ use App\Entity\Data;
 use App\Entity\Station;
 use App\Geo\Coordinate\Coordinate;
 use App\Twig\Extension\AtmosphaereTwigExtension;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;
 
@@ -163,6 +164,24 @@ class AirVerdictFactoryTest extends TestCase
         $this->assertSame('alle Werte sind niedrig', $extension->reason($low));
     }
 
+    #[DataProvider('valuesAroundHighestLimit')]
+    public function testValuesAboveTheHighestLimitAreVeryBad(int $expectedLevel, int $pollutant, float $value): void
+    {
+        $verdict = $this->createForCoord([$this->createData($this->createStation('DENI001', 1), $pollutant, $value)]);
+
+        $this->assertSame($expectedLevel, $verdict->level);
+        $this->assertSame($expectedLevel, $verdict->stations[0]->level);
+    }
+
+    /** @return iterable<string, array{int, int, float}> */
+    public static function valuesAroundHighestLimit(): iterable
+    {
+        yield 'PM10 bis 100' => [4, PollutantInterface::POLLUTANT_PM10, 100];
+        yield 'PM10 über 100' => [5, PollutantInterface::POLLUTANT_PM10, 120];
+        yield 'Ozon über 240' => [5, PollutantInterface::POLLUTANT_O3, 260];
+        yield 'UV-Index ohne sechste Stufe' => [3, PollutantInterface::POLLUTANT_UVINDEX, 12];
+    }
+
     public function testUvIndexAndDailyMaximumShareOneRow(): void
     {
         $station = $this->createStation('BFS864', 2, null);
@@ -246,7 +265,7 @@ class AirVerdictFactoryTest extends TestCase
             $calculator->addPollutionLevel($level);
         }
 
-        return new AirVerdictFactory(new PollutantViewModelFactory($calculator), new AtmosphaereTwigExtension(), new MockClock(self::NOW, 'UTC'));
+        return new AirVerdictFactory(new PollutantViewModelFactory($calculator), $calculator, new AtmosphaereTwigExtension(), new MockClock(self::NOW, 'UTC'));
     }
 
     private function createStation(string $stationCode, float $distance, ?string $provider = 'uba_de'): Station

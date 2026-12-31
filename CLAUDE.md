@@ -83,7 +83,8 @@ Webpack Encore. All public pages use one page scaffold, without Bootstrap or jQu
 - `assets/js/atmosphaere.js` with modules for search, location, maps (Leaflet, loaded on demand) and time.
 
 The verdict shown on HTML pages comes from `src/Air/Verdict/` (`AirVerdictFactory` documents the rules: no CO2,
-25 km radius, one value per pollutant). The API below `/api` keeps using `PollutionDataFactory`.
+25 km radius, one value per pollutant). The API below `/api` keeps using `PollutionDataFactory` and ends at level 5;
+`HighestLimit` adds the sixth LQI level ("sehr schlecht") for display only, on the map in `StationMap.js`.
 
 Only `Station/history.html.twig` (behind a feature flag) still uses `layout.html.twig` with the `app` entries
 (Bootstrap 5, Chart.js).
