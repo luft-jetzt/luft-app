@@ -1,5 +1,6 @@
 {# Textseite: Titel im Himmel, Lesetext auf dem Blatt, am Ende die Wege zu den übrigen Textseiten. #}
 {% extends 'Atmosphaere/base.html.twig' %}
+{% import 'Atmosphaere/_bausteine.html.twig' as b %}
 
 {% block structured_data %}
     {% set eintraege = [] %}
@@ -9,8 +10,7 @@
         {% set eintraege = eintraege|merge([eintrag]) %}
     {% endfor %}
     {% if eintraege %}
-        {# json_encode escapt Slashes (\/) — dadurch kann kein </script> in den Inhalt gelangen. #}
-        <script type="application/ld+json">{{ { '@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': eintraege }|json_encode|raw }}</script>
+        {{ b.json_ld({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': eintraege }) }}
     {% endif %}
 {% endblock %}
 

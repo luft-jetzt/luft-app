@@ -5,15 +5,14 @@
 {% block bereich %}karte{% endblock %}
 
 {% block structured_data %}
-    {# json_encode escapt Slashes (\/) — dadurch kann kein </script> in den Inhalt gelangen. #}
-    <script type="application/ld+json">{{ {
+    {{ b.json_ld({
         '@context': 'https://schema.org',
         '@type': 'BreadcrumbList',
         'itemListElement': [
             { '@type': 'ListItem', 'position': 1, 'name': 'luft.jetzt', 'item': url('frontpage') },
             { '@type': 'ListItem', 'position': 2, 'name': 'Luftqualitäts-Karte Deutschland', 'item': url('map') },
         ],
-    }|json_encode|raw }}</script>
+    }) }}
 {% endblock %}
 
 {% block content %}

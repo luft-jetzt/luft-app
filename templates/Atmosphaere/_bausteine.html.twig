@@ -2,6 +2,10 @@
 
 {% macro symbol(name) %}<svg class="symbol" aria-hidden="true"><use href="#i-{{ name }}"/></svg>{% endmacro %}
 
+{# Strukturierte Daten. < > & stehen als \u003C usw. im Block: So kann kein Stationsname ihn beenden
+   („</script>") oder den Parser in den Zustand versetzen, der das echte Ende verschluckt („<!--<script>"). #}
+{% macro json_ld(daten) %}<script type="application/ld+json">{{ daten|json_encode(constant('JSON_HEX_TAG') b-or constant('JSON_HEX_AMP'))|raw }}</script>{% endmacro %}
+
 {% macro zeit(dateTime) %}<time datetime="{{ dateTime|date('c') }}" title="{{ dateTime|date('d.m.Y, H:i', 'Europe/Berlin') }} Uhr" data-zeit="{{ dateTime|date('U') }}">{{ at_time_ago(dateTime) }}</time>{% endmacro %}
 
 {# Skala: am Ort mit hervorgehobener Stufe, ohne Stufe als Legende mit Ziffern und Wörtern. #}

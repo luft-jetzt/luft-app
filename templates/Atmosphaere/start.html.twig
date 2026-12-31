@@ -5,13 +5,12 @@
 {% block ansicht %}ansicht--suche{% endblock %}
 
 {% block structured_data %}
-    {# json_encode escapt Slashes (\/) — dadurch kann kein </script> in den Inhalt gelangen. #}
-    <script type="application/ld+json">{{ {
+    {{ b.json_ld({
         '@context': 'https://schema.org',
         '@type': 'WebSite',
         'name': 'luft.jetzt',
         'url': url('frontpage'),
-    }|json_encode|raw }}</script>
+    }) }}
 {% endblock %}
 
 {% block buehne %}<h1 class="frage">Wie ist die Luft gerade bei dir?</h1>{% endblock %}
