@@ -18,8 +18,10 @@
 {% block content %}
     <div class="buehne buehne--karte">
         <div class="karte karte--gross"><div class="karte__flaeche" data-karte="{{ path('api_map_stations') }}" data-hoechste-grenzen="{{ highestLimits|json_encode }}"></div></div>
-        <p class="karte__quelle">© <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a></p>
-        <button class="zumir" type="button" data-karte-standort>{{ b.symbol('standort') }}<span>Zu mir</span></button>
+        <div class="karte__fuss">
+            <p class="karte__quelle">© <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a></p>
+            <button class="zumir" type="button" data-karte-standort>{{ b.symbol('standort') }}<span>Zu mir</span></button>
+        </div>
     </div>
     <div class="blatt blatt--karte">
         <h1 class="nur-vorlesen">Luftqualitäts-Karte Deutschland</h1>

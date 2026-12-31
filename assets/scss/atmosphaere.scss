@@ -176,10 +176,10 @@ button { border: 0; background: none; padding: 0; cursor: pointer; }
 .leise { color: var(--schrift-leise); font-size: var(--klein); }
 
 // ---------- Skala: dieselbe am Ort und als Legende ------------------------
-.skala { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; align-items: end; }
+.skala { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; align-items: end; }
 .skala__stufe { display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; font-size: var(--klein); line-height: 1.15; color: var(--schrift-leise); }
 .skala__balken { display: grid; place-items: center; height: 10px; border-radius: 5px; font-weight: 700; font-size: 0; }
-.skala__wort { min-height: 2.3em; }
+.skala__wort { min-height: 2.3em; overflow-wrap: anywhere; hyphens: auto; }
 .skala__stufe--jetzt .skala__balken { height: 28px; border-radius: 8px; }
 .skala--legende .skala__balken { height: 28px; border-radius: 8px; font-size: var(--klein); }
 .stufe-1 { background: var(--stufe-1); color: var(--stufe-1-schrift); }
@@ -252,7 +252,14 @@ a.zeile:active { opacity: .5; }
 .karte__vermerk { margin-top: 8px; }
 /* Größere Tippfläche, ohne die Zeile zu dehnen */
 .karte__vermerk a, .karte__quelle a { display: inline-block; padding: 14px 8px; margin: -14px -8px; text-underline-offset: 3px; }
-.karte__quelle { position: absolute; left: var(--rand); bottom: 36px; z-index: 2; padding: 2px 6px; margin: 0 -6px; border-radius: 6px; background: var(--wasser); font-size: var(--klein); line-height: 1.2; color: var(--schrift-leise); }
+/* Namensnennung und Knopf in einer Zeile. Bei sehr großer Schrift rückt der Knopf darüber, sie überlagern sich nie. */
+.karte__fuss {
+  position: absolute; inset: auto 16px 36px var(--rand); z-index: 2;
+  display: flex; flex-wrap: wrap-reverse; align-items: flex-start; justify-content: space-between; gap: 12px;
+  pointer-events: none;
+}
+.karte__fuss > * { pointer-events: auto; }
+.karte__quelle { padding: 2px 6px; margin: 0 -6px; border-radius: 6px; background: var(--wasser); font-size: var(--klein); line-height: 1.2; color: var(--schrift-leise); }
 
 .buehne--karte { height: calc(100vh - 272px - var(--sicher-unten)); height: calc(100svh - 272px - var(--sicher-unten)); min-height: 260px; }
 .buehne--karte::before { content: none; }
@@ -263,8 +270,7 @@ a.zeile:active { opacity: .5; }
 .karte .leaflet-bar a.leaflet-disabled { color: var(--schrift-leise); }
 
 .zumir {
-  z-index: 2;
-  position: absolute; right: 16px; bottom: 36px;
+  margin-left: auto;
   display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 20px 0 14px; border-radius: 24px;
   background: var(--schrift); color: var(--blatt); font-weight: 600;
 }
@@ -362,7 +368,7 @@ a.zeile:active { opacity: .5; }
   .buehne--karte { min-height: 100vh; }
   .kopf--karte { background: none; pointer-events: none; }
   .kopf--karte a { pointer-events: auto; }
-  .zumir { right: 32px; bottom: 32px; }
+  .karte__fuss { right: 32px; bottom: 32px; }
   .staedte { justify-content: flex-start; column-gap: 32px; }
   .wahl { margin-bottom: 24px; }
   .auswahl { margin-bottom: 24px; }
