@@ -74,13 +74,9 @@ function stationName(properties) {
     return name === properties.c ? 'Messstation ' + name : name;
 }
 
-// Die API kennt nur die Stufen bis „Schlecht". Über dem obersten Grenzwert gilt wie auf den
-// Stationsseiten „Sehr schlecht", siehe HighestLimit.php.
-const levelOf = ({ l, p, v }, limits) => (v > (limits[String(p).toLowerCase()] ?? Infinity) ? 5 : Number(l) || 0);
-
-const toPoints = (geo, limits, accept) => ((geo && geo.features) || []).map(({ geometry, properties }) => ({
+const toPoints = (geo, accept) => ((geo && geo.features) || []).map(({ geometry, properties }) => ({
     latLng: [geometry.coordinates[1], geometry.coordinates[0]],
-    level: levelOf(properties, limits),
+    level: Number(properties.l) || 0,
     citizen: properties.pr === 'ld',
     code: properties.c,
     name: stationName(properties),
@@ -98,7 +94,6 @@ export async function initOverviewMap() {
     const { default: L } = await import('leaflet');
 
     const apiUrl = element.dataset.karte;
-    const limits = JSON.parse(element.dataset.hoechsteGrenzen);
     const selectionElement = document.querySelector('[data-karte-auswahl]');
     const errorElement = document.querySelector('[data-karte-fehler]');
     const hint = selectionElement.firstElementChild;
@@ -246,7 +241,7 @@ export async function initOverviewMap() {
         if (officialRequest) officialRequest.abort();
         officialRequest = new AbortController();
         load({ scope: 'official' }, officialRequest.signal)
-            .then((geo) => { showError(''); official = toPoints(geo, limits, () => true); officialLoaded = true; refresh(); })
+            .then((geo) => { showError(''); official = toPoints(geo, () => true); officialLoaded = true; refresh(); })
             .catch((error) => { if (error.name !== 'AbortError') showError('Die Stationsdaten konnten gerade nicht geladen werden.'); });
     };
 
@@ -267,7 +262,7 @@ export async function initOverviewMap() {
         const bbox = [bounds.getWest(), bounds.getSouth(), bounds.getEast(), bounds.getNorth()].map((n) => n.toFixed(4)).join(',');
         // scope=all liefert amtliche Stationen mit; die sind schon geladen.
         load({ scope: 'all', bbox }, sensorRequest.signal)
-            .then((geo) => { sensors = toPoints(geo, limits, (point) => point.citizen); refresh(); })
+            .then((geo) => { sensors = toPoints(geo, (point) => point.citizen); refresh(); })
             .catch((error) => { if (error.name !== 'AbortError') showError('Die Sensor-Daten konnten gerade nicht geladen werden.'); });
     };
 

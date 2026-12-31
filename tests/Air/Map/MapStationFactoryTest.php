@@ -11,24 +11,24 @@ use App\Air\AirQuality\PollutionLevel\PM25Level;
 use App\Air\AirQuality\PollutionLevel\SO2Level;
 use App\Air\AirQuality\PollutionLevel\TemperatureLevel;
 use App\Air\AirQuality\PollutionLevel\UVIndexLevel;
+use App\Air\AirQuality\PollutionLevel\UVIndexMaxLevel;
 use App\Air\Map\MapStationFactory;
-use App\Air\Pollutant\CO;
-use App\Air\Pollutant\NO2;
-use App\Air\Pollutant\O3;
-use App\Air\Pollutant\PM10;
-use App\Air\Pollutant\PM25;
 use App\Air\Pollutant\PollutantInterface;
-use App\Air\Pollutant\SO2;
-use App\Air\Pollutant\Temperature;
-use App\Air\Pollutant\UVIndex;
-use App\Air\PollutantList\PollutantList;
+use App\Air\Verdict\AirVerdictFactory;
+use App\Air\ViewModelFactory\PollutantViewModelFactory;
+use App\Entity\Data;
+use App\Entity\Station;
 use App\Twig\Extension\AtmosphaereTwigExtension;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Routing\Exception\InvalidParameterException;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 class MapStationFactoryTest extends TestCase
 {
+    private const string MEASURED_AT = '2026-07-30 10:00:00';
+
     public function testEmptyRowListYieldsEmptyFeatureCollection(): void
     {
         $featureCollection = $this->createFactory()->createFeatureCollection([]);
@@ -82,13 +82,67 @@ class MapStationFactoryTest extends TestCase
     {
         $factory = $this->createFactory();
 
-        // PM10-Stufen 1–5 → Himmel 1, 2, 3, 3, 4
-        $expectedSkyLevelList = ['5.0' => 1, '15.0' => 2, '25.0' => 3, '42.0' => 3, '150.0' => 4];
+        // PM10-Stufen 1–6 → Himmel 1, 2, 3, 3, 4, 5; angezeigt wird 100,4 gerundet als 100
+        $expectedSkyLevelList = ['5.0' => 1, '15.0' => 2, '25.0' => 3, '42.0' => 3, '100.0' => 4, '100.4' => 5, '150.0' => 5];
 
         foreach ($expectedSkyLevelList as $value => $expectedSkyLevel) {
             $featureCollection = $factory->createFeatureCollection([$this->createRow('DENI200', PollutantInterface::POLLUTANT_PM10, (float) $value)]);
 
             $this->assertSame($expectedSkyLevel, $featureCollection['features'][0]['properties']['l'], sprintf('PM10 value %s', $value));
+        }
+    }
+
+    /** @param array<int, float> $values Schadstoff => Wert */
+    #[DataProvider('stationProvider')]
+    public function testLevelIsTheSameAsOnTheStationPage(array $values, int $expectedLevel, string $expectedPollutant): void
+    {
+        $station = (new Station(53.45, 10.23))->setStationCode('DENI200');
+        $rowList = $dataList = [];
+
+        foreach ($values as $pollutant => $value) {
+            $rowList[] = $row = $this->createRow('DENI200', $pollutant, $value);
+            $dataList[] = (new Data())->setStation($station)->setPollutant($pollutant)->setValue($value)->setDateTime($row['dateTime']);
+        }
+
+        foreach ([$rowList, array_reverse($rowList)] as $list) {
+            $properties = $this->createFactory()->createFeatureCollection($list)['features'][0]['properties'];
+
+            $this->assertSame($expectedLevel, $properties['l']);
+            $this->assertSame($expectedPollutant, $properties['p']);
+        }
+
+        $this->assertSame($expectedLevel, $this->createVerdictFactory()->createForStation($station, $dataList)->level);
+    }
+
+    /** @return iterable<string, array{array<int, float>, int, string}> */
+    public static function stationProvider(): iterable
+    {
+        yield 'beide über dem vorletzten Grenzwert, nur Ozon über dem letzten' => [[PollutantInterface::POLLUTANT_PM10 => 60, PollutantInterface::POLLUTANT_O3 => 260], 5, 'O3'];
+        yield 'beide mäßig, NO2 mit der feineren Stufe' => [[PollutantInterface::POLLUTANT_PM10 => 25, PollutantInterface::POLLUTANT_NO2 => 150], 3, 'NO2'];
+        yield 'Gleichstand: Reihenfolge der Stationsseite' => [[PollutantInterface::POLLUTANT_O3 => 260, PollutantInterface::POLLUTANT_PM25 => 200], 5, 'PM25'];
+        yield 'Temperatur und UV-Index zählen neben einem Schadstoff nicht' => [[PollutantInterface::POLLUTANT_PM10 => 5, PollutantInterface::POLLUTANT_TEMPERATURE => 39, PollutantInterface::POLLUTANT_UVINDEX => 12], 1, 'PM10'];
+    }
+
+    public function testCurrentUVIndexComesBeforeDailyMaximum(): void
+    {
+        $rowList = [
+            $this->createRow('BFSUV123', PollutantInterface::POLLUTANT_UVINDEXMAX, 8.5, provider: null),
+            $this->createRow('BFSUV123', PollutantInterface::POLLUTANT_UVINDEX, 0.4, provider: null),
+        ];
+
+        $properties = $this->createFactory()->createFeatureCollection($rowList)['features'][0]['properties'];
+
+        $this->assertSame(0.4, $properties['v']);
+        $this->assertSame(1, $properties['l']);
+    }
+
+    public function testOutdatedValueIsShownWithoutLevel(): void
+    {
+        foreach ([PollutantInterface::POLLUTANT_PM10, PollutantInterface::POLLUTANT_TEMPERATURE] as $pollutant) {
+            $row = $this->createRow('DENI200', $pollutant, 60);
+            $row['dateTime']->modify('-25 hours');
+
+            $this->assertSame(0, $this->createFactory()->createFeatureCollection([$row])['features'][0]['properties']['l']);
         }
     }
 
@@ -174,6 +228,19 @@ class MapStationFactoryTest extends TestCase
 
     protected function createFactory(?UrlGeneratorInterface $urlGenerator = null): MapStationFactory
     {
+        if (!$urlGenerator) {
+            $urlGenerator = $this->createStub(UrlGeneratorInterface::class);
+            $urlGenerator
+                ->method('generate')
+                ->willReturnCallback(fn (string $name, array $parameters = []): string => sprintf('/%s', $parameters['stationCode']))
+            ;
+        }
+
+        return new MapStationFactory($this->createVerdictFactory(), $urlGenerator);
+    }
+
+    protected function createVerdictFactory(): AirVerdictFactory
+    {
         $airQualityCalculator = new AirQualityCalculator();
         $airQualityCalculator
             ->addPollutionLevel(new PM10Level())
@@ -183,30 +250,11 @@ class MapStationFactoryTest extends TestCase
             ->addPollutionLevel(new SO2Level())
             ->addPollutionLevel(new COLevel())
             ->addPollutionLevel(new UVIndexLevel())
+            ->addPollutionLevel(new UVIndexMaxLevel())
             ->addPollutionLevel(new TemperatureLevel())
         ;
 
-        $pollutantList = new PollutantList();
-        $pollutantList
-            ->addPollutant(new PM10())
-            ->addPollutant(new PM25())
-            ->addPollutant(new NO2())
-            ->addPollutant(new O3())
-            ->addPollutant(new SO2())
-            ->addPollutant(new CO())
-            ->addPollutant(new UVIndex())
-            ->addPollutant(new Temperature())
-        ;
-
-        if (!$urlGenerator) {
-            $urlGenerator = $this->createStub(UrlGeneratorInterface::class);
-            $urlGenerator
-                ->method('generate')
-                ->willReturnCallback(fn (string $name, array $parameters = []): string => sprintf('/%s', $parameters['stationCode']))
-            ;
-        }
-
-        return new MapStationFactory($airQualityCalculator, $pollutantList, $urlGenerator, new AtmosphaereTwigExtension());
+        return new AirVerdictFactory(new PollutantViewModelFactory($airQualityCalculator), $airQualityCalculator, new AtmosphaereTwigExtension(), new MockClock(self::MEASURED_AT, 'UTC'));
     }
 
     protected function createRow(string $stationCode, int $pollutant, float $value, ?string $title = 'Teststation', float $latitude = 53.45, float $longitude = 10.23, ?string $provider = 'uba_de'): array
@@ -218,7 +266,7 @@ class MapStationFactoryTest extends TestCase
             'longitude' => $longitude,
             'pollutant' => $pollutant,
             'value' => $value,
-            'dateTime' => new \DateTime('2026-07-30 10:00:00', new \DateTimeZone('UTC')),
+            'dateTime' => new \DateTime(self::MEASURED_AT, new \DateTimeZone('UTC')),
             'provider' => $provider,
         ];
     }

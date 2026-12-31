@@ -4,6 +4,7 @@ namespace App\Repository;
 
 use App\Air\Map\MapStationFactory;
 use App\Air\Pollutant\PollutantInterface;
+use App\Air\Verdict\AirVerdictFactory;
 use App\Entity\Data;
 use App\Entity\Station;
 use App\Geo\Coord\CoordInterface;
@@ -136,9 +137,9 @@ LIMIT 10';
 
             $whereList[] = sprintf('pollutant IN (%s)', implode(', ', $placeholderList));
         } else {
-            // Der Gesamtwert steht wie das Urteil der Seiten nur für Luftschadstoffe, siehe AirVerdictFactory.
-            $whereList[] = 'pollutant NOT IN (?, ?, ?, ?)';
-            array_push($parameterList, PollutantInterface::POLLUTANT_CO2, PollutantInterface::POLLUTANT_UVINDEX, PollutantInterface::POLLUTANT_UVINDEXMAX, PollutantInterface::POLLUTANT_TEMPERATURE);
+            // Der Gesamtwert steht wie das Urteil der Seiten nur für Luftschadstoffe.
+            $whereList[] = sprintf('pollutant NOT IN (%s)', implode(', ', array_fill(0, count(AirVerdictFactory::UNRATED_POLLUTANT_IDS), '?')));
+            array_push($parameterList, ...AirVerdictFactory::UNRATED_POLLUTANT_IDS);
         }
 
         if ($officialOnly) {

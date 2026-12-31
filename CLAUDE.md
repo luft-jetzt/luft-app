@@ -86,9 +86,11 @@ Webpack Encore. All public pages use one page scaffold, without Bootstrap or jQu
   `AtmosphaereTwigExtension::SKY_COLOR` for `theme-color`; a test keeps both in sync.
 - `assets/js/atmosphaere.js` with modules for search, location, maps (Leaflet, loaded on demand) and time.
 
-The verdict shown on HTML pages comes from `src/Air/Verdict/` (`AirVerdictFactory` documents the rules: no CO2, UV index or temperature,
-25 km radius, one value per pollutant). The API below `/api` keeps using `PollutionDataFactory` and ends at level 5;
-`HighestLimit` adds the sixth LQI level ("sehr schlecht") for display only, on the map in `StationMap.js`.
+The verdict shown on HTML pages and on the map comes from `src/Air/Verdict/` (`AirVerdictFactory` documents the rules: no CO2, UV index or temperature,
+25 km radius, one value per pollutant). `HighestLimit` adds the sixth LQI level ("sehr schlecht"). `MapStationFactory` asks
+`AirVerdictFactory::createForStation()` for level and decisive pollutant, so `/api/map/stations.geojson` (only used by our own map)
+matches the station pages. The rest of the API below `/api` keeps using `PollutionDataFactory` and `LevelCalculator` and ends at
+level 5; uvindex.jetzt depends on it, so do not change it.
 
 Only `Station/history.html.twig` (behind a feature flag) still uses `layout.html.twig` with the `app` entries
 (Bootstrap 5, Chart.js).
