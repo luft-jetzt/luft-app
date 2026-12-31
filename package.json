@@ -40,5 +40,9 @@
     "sass": "^1.77.8",
     "sass-loader": "^16.0.5",
     "webpack-notifier": "^1.15.0"
+  },
+  "overrides": {
+    "serialize-javascript": "^7.1.7",
+    "uuid": "^11.1.1"
   }
 }
