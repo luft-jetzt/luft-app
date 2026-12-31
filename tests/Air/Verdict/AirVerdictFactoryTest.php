@@ -193,10 +193,11 @@ class AirVerdictFactoryTest extends TestCase
     public function testStationShowsCo2WithoutVerdict(): void
     {
         $station = $this->createStation('USHIMALO', 0, 'hqc');
-        $verdict = $this->createFactory()->createForStation($station, [$this->createData($station, PollutantInterface::POLLUTANT_CO2, 428.57)]);
+        $verdict = $this->createFactory()->createForStation($station, [$this->createData($station, PollutantInterface::POLLUTANT_CO2, 428.57, '-3 days')]);
 
         $this->assertSame(0, $verdict->level);
         $this->assertSame(['co2'], $this->identifiers($verdict->measurements));
+        $this->assertFalse($verdict->measurements[0]->outdated, 'CO2 ist unbewertet, nicht veraltet');
     }
 
     public function testCityWithAssignedStationsUsesWorstOfficialValue(): void

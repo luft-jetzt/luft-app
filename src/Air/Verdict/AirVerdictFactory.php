@@ -130,8 +130,9 @@ class AirVerdictFactory
         /** @var PollutantViewModel $viewModel */
         foreach (array_merge([], ...array_values($viewModels)) as $viewModel) {
             $data = $viewModel->getData();
-            $outdated = $data->getDateTime()->getTimestamp() < $outdatedBefore;
-            $rated = !$outdated && self::CO2 !== $viewModel->getPollutant()->getIdentifier();
+            $isCo2 = self::CO2 === $viewModel->getPollutant()->getIdentifier();
+            $outdated = !$isCo2 && $data->getDateTime()->getTimestamp() < $outdatedBefore;
+            $rated = !$isCo2 && !$outdated;
 
             $measurements[] = new Measurement(
                 $viewModel->getPollutant(),
