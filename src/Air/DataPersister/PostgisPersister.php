@@ -20,13 +20,17 @@ use Doctrine\Persistence\ManagerRegistry;
  */
 class PostgisPersister extends AbstractPersister
 {
-    /** Zeilen je Anweisung. Sie gehen als ein JSON-Parameter mit, die Grenze von 65535 Parametern spielt keine Rolle. */
-    private const int BLOCK_SIZE = 5000;
+    /**
+     * Zeilen je Anweisung. Sie gehen als ein JSON-Parameter mit, die Grenze von 65535 Parametern spielt keine Rolle.
+     * Groß genug für einen üblichen Import, denn ohne passenden Index liest jede Anweisung viele alte Zeilen.
+     */
+    private const int BLOCK_SIZE = 25000;
 
     /** Beliebige, aber feste Kennung der Sperre für das Schreiben in die Tabelle data. */
     private const int LOCK_KEY = 5583201;
 
-    // Die Zeitspanne steht zusätzlich dabei, damit ohne passenden Index nicht die ganze Tabelle verglichen wird.
+    // Stationen, Schadstoffe und Zeitspanne stehen zusätzlich dabei, damit jeder vorhandene Index hilft
+    // und die alten Zeilen nur einmal je Anweisung gelesen werden.
     // Nur neue Zeilen verbrauchen eine Nummer aus data_id_seq.
     private const string INSERT_SQL = <<<'SQL'
         INSERT INTO data (id, station_id, date_time, value, pollutant, tag)
@@ -36,6 +40,7 @@ class PostgisPersister extends AbstractPersister
         WHERE NOT EXISTS (
             SELECT 1 FROM data AS old
             WHERE old.station_id = new.station_id AND old.pollutant = new.pollutant AND old.date_time = new.date_time
+                AND old.station_id = ANY (CAST(:stations AS integer[])) AND old.pollutant = ANY (CAST(:pollutants AS smallint[]))
                 AND old.date_time BETWEEN CAST(:oldest AS timestamp) AND CAST(:newest AS timestamp)
         )
         ON CONFLICT DO NOTHING
@@ -62,12 +67,16 @@ class PostgisPersister extends AbstractPersister
 
         $connection->transactional(static function (Connection $connection) use ($rows): void {
             $connection->executeStatement('SELECT pg_advisory_xact_lock(:key)', ['key' => self::LOCK_KEY]);
+            // PostgreSQL schätzt die JSON-Zeilen auf 100 und liest sonst für jede neue Zeile alle Werte ihrer Station.
+            $connection->executeStatement('SET LOCAL enable_nestloop = off');
 
             foreach (array_chunk($rows, self::BLOCK_SIZE) as $block) {
                 $times = array_column($block, 'date_time');
 
                 $connection->executeStatement(self::INSERT_SQL, [
                     'rows' => json_encode($block, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE),
+                    'stations' => self::integerArray(array_column($block, 'station_id')),
+                    'pollutants' => self::integerArray(array_column($block, 'pollutant')),
                     'oldest' => min($times),
                     'newest' => max($times),
                 ]);
@@ -87,6 +96,12 @@ class PostgisPersister extends AbstractPersister
     public function reset(): PersisterInterface
     {
         return $this;
+    }
+
+    /** @param list<int> $numbers */
+    private static function integerArray(array $numbers): string
+    {
+        return sprintf('{%s}', implode(',', array_unique($numbers)));
     }
 
     /**

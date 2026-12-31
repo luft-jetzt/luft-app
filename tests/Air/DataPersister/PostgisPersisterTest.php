@@ -94,12 +94,12 @@ class PostgisPersisterTest extends TestCase
         $persister = $this->createPersister($uniqueIndex);
         $period = fn (int $from, int $to): array => array_map(fn (int $hour): Value => $this->createValue('DENI001', 'pm10', $hour / 10, sprintf('+%d hours', $hour)), range($from, $to));
 
-        $persister->persistValues($period(1, 20000));
-        $persister->persistValues($period(1001, 21000));
+        $persister->persistValues($period(1, 26000));
+        $persister->persistValues($period(1001, 27000));
 
-        $this->assertSame(21000, $this->connection->fetchOne('SELECT count(*) FROM data'));
-        $this->assertSame(21000, $this->connection->fetchOne('SELECT count(DISTINCT date_time) FROM data'));
-        $this->assertSame(21000, $this->connection->fetchOne('SELECT last_value FROM data_id_seq'), 'Übersprungene Werte verbrauchen keine Nummer');
+        $this->assertSame(27000, $this->connection->fetchOne('SELECT count(*) FROM data'));
+        $this->assertSame(27000, $this->connection->fetchOne('SELECT count(DISTINCT date_time) FROM data'));
+        $this->assertSame(27000, $this->connection->fetchOne('SELECT last_value FROM data_id_seq'), 'Übersprungene Werte verbrauchen keine Nummer');
     }
 
     public function testRowsAlreadyStoredTwiceStayAsTheyAre(): void
@@ -135,7 +135,7 @@ class PostgisPersisterTest extends TestCase
         $persister = $this->createPersister($uniqueIndex);
 
         // Der fehlerhafte Wert liegt im zweiten Block, auch der erste darf nicht stehen bleiben.
-        $values = array_map(fn (int $hour): Value => $this->createValue('DENI001', 'pm10', 1, sprintf('+%d hours', $hour)), range(1, 6000));
+        $values = array_map(fn (int $hour): Value => $this->createValue('DENI001', 'pm10', 1, sprintf('+%d hours', $hour)), range(1, 26000));
         $values[] = $this->createValue('DENI001', 'o3', 1)->setTag(str_repeat('x', 33));
 
         try {
