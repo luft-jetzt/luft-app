@@ -3,8 +3,6 @@
 namespace App\Air\Verdict;
 
 use App\Air\AirQuality\Calculator\AirQualityCalculatorInterface;
-use App\Air\AirQuality\LevelCalculator\LevelCalculator;
-use App\Air\Pollutant\PollutantInterface;
 use App\Air\ViewModel\PollutantViewModel;
 use App\Air\ViewModelFactory\PollutantViewModelFactoryInterface;
 use App\Entity\Data;
@@ -37,14 +35,6 @@ class AirVerdictFactory
     public const int OUTDATED_AFTER_SECONDS = 86400;
 
     private const string CO2 = 'co2';
-
-    /** Werte ohne Stufe: Sie stehen in der Liste, zählen aber nicht zum Urteil. */
-    public const array UNRATED_POLLUTANT_IDS = [
-        PollutantInterface::POLLUTANT_CO2,
-        PollutantInterface::POLLUTANT_UVINDEX,
-        PollutantInterface::POLLUTANT_UVINDEXMAX,
-        PollutantInterface::POLLUTANT_TEMPERATURE,
-    ];
 
     /** Der aktuelle UV-Index und sein Tageshöchstwert teilen sich eine Zeile. */
     private const array SHARED_ROW = ['uvindex_max' => 'uvindex'];
@@ -130,7 +120,10 @@ class AirVerdictFactory
      */
     public function levelOnItsOwn(Measurement $measurement): int
     {
-        return $measurement->outdated ? 0 : $this->atmosphaereTwigExtension->skyLevel($this->calculateLevel($measurement->pollutant, $measurement->value));
+        return $measurement->outdated ? 0 : $this->atmosphaereTwigExtension->skyLevel(DisplayLevel::onOwnScale(
+            $this->airQualityCalculator->getPollutionLevels()[$measurement->pollutant->getIdentifier()],
+            (new Data())->setValue($measurement->value),
+        ));
     }
 
     /**
@@ -155,7 +148,7 @@ class AirVerdictFactory
             $data = $viewModel->getData();
             $identifier = $viewModel->getPollutant()->getIdentifier();
             $outdated = self::CO2 !== $identifier && $data->getDateTime()->getTimestamp() < $outdatedBefore;
-            $level = $outdated || in_array($data->getPollutant(), self::UNRATED_POLLUTANT_IDS, true) ? 0 : $this->calculateLevel($viewModel->getPollutant(), $data->getValue());
+            $level = $outdated ? 0 : DisplayLevel::calculate($this->airQualityCalculator->getPollutionLevels()[$identifier], $data);
 
             $measurements[] = new Measurement(
                 $viewModel->getPollutant(),
@@ -170,14 +163,6 @@ class AirVerdictFactory
         }
 
         return $measurements;
-    }
-
-    /** Feine Stufe 1–6. */
-    private function calculateLevel(PollutantInterface $pollutant, float $value): int
-    {
-        $pollutionLevel = $this->airQualityCalculator->getPollutionLevels()[$pollutant->getIdentifier()];
-
-        return HighestLimit::isExceeded($pollutionLevel, $value) ? HighestLimit::LEVEL : LevelCalculator::calculate($pollutionLevel, (new Data())->setValue($value));
     }
 
     /**

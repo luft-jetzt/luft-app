@@ -4,11 +4,13 @@ namespace App\Repository;
 
 use App\Air\Map\MapStationFactory;
 use App\Air\Pollutant\PollutantInterface;
-use App\Air\Verdict\AirVerdictFactory;
+use App\Air\Verdict\DisplayLevel;
 use App\Entity\Data;
 use App\Entity\Station;
 use App\Geo\Coord\CoordInterface;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\DBAL\ArrayParameterType;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Query\ResultSetMapping;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -97,6 +99,36 @@ LIMIT 10';
     }
 
     /**
+     * Frühere Werte einer Station: je Schadstoff und Stunde der höchste, nach Schadstoff und Zeit geordnet.
+     * Die Einschränkung auf Schadstoffe erlaubt es, den Index (station_id, pollutant, date_time) ganz zu nutzen.
+     *
+     * @param list<int>          $pollutantIds
+     * @param \DateTimeImmutable $until        gehört nicht mehr zum Zeitraum
+     *
+     * @return list<Data>
+     */
+    public function findHourlyMaximaForStation(Station $station, array $pollutantIds, \DateTimeImmutable $from, \DateTimeImmutable $until): array
+    {
+        $sql = 'SELECT DISTINCT ON (d.pollutant, date_trunc(\'hour\', d.date_time)) d.id, d.value, d.pollutant, d.date_time,
+s.id AS station_id, s.title, s.latitude, s.longitude, s.station_code, s.station_type, s.provider
+FROM data AS d
+INNER JOIN station AS s ON s.id = d.station_id
+WHERE d.station_id = :station AND d.pollutant IN (:pollutants) AND d.date_time >= :from AND d.date_time < :until
+ORDER BY d.pollutant, date_trunc(\'hour\', d.date_time), d.value DESC, d.date_time';
+
+        // In der Datenbank stehen Zeiten in UTC, ohne Zeitzone.
+        $utc = new \DateTimeZone('UTC');
+
+        return $this->getEntityManager()
+            ->createNativeQuery($sql, $this->createDataStationResultSetMapping('id'))
+            ->setParameter('station', $station->getId(), Types::INTEGER)
+            ->setParameter('pollutants', $pollutantIds, ArrayParameterType::INTEGER)
+            ->setParameter('from', $from->setTimezone($utc), Types::DATETIME_IMMUTABLE)
+            ->setParameter('until', $until->setTimezone($utc), Types::DATETIME_IMMUTABLE)
+            ->getResult();
+    }
+
+    /**
      * Liefert je Station und Schadstoff den jüngsten Messwert aus der Materialized View
      * current_data für die Übersichtskarte (siehe docs/sql/current_data-matview.sql).
      *
@@ -138,8 +170,8 @@ LIMIT 10';
             $whereList[] = sprintf('pollutant IN (%s)', implode(', ', $placeholderList));
         } else {
             // Der Gesamtwert steht wie das Urteil der Seiten nur für Luftschadstoffe.
-            $whereList[] = sprintf('pollutant NOT IN (%s)', implode(', ', array_fill(0, count(AirVerdictFactory::UNRATED_POLLUTANT_IDS), '?')));
-            array_push($parameterList, ...AirVerdictFactory::UNRATED_POLLUTANT_IDS);
+            $whereList[] = sprintf('pollutant NOT IN (%s)', implode(', ', array_fill(0, count(DisplayLevel::UNRATED), '?')));
+            array_push($parameterList, ...array_keys(DisplayLevel::UNRATED));
         }
 
         if ($officialOnly) {

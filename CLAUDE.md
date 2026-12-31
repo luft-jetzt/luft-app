@@ -52,7 +52,8 @@ The core domain logic lives in `src/Air/` with these key subsystems:
 - **DataPersister/** — `PersisterInterface` with `PostgisPersister` for writing data. Imports may resend overlapping periods:
   a value already stored for station, pollutant and time is kept, new ones are added. This works with or without the unique index
   `unique_station_pollutant_datetime` (whether production has it is unconfirmed)
-- **PollutionDataFactory/** — Factory pattern creating pollution data ViewModels
+- **PollutionDataFactory/** — Factory pattern creating pollution data ViewModels (API only)
+- **History/** — Earlier values of a station for `/{stationCode}/history`
 - **Analysis/** — Specialized analyses (Fireworks/New Year PM10, EU limit thresholds, Corona-era air quality)
 - **Geocoding/** — Nominatim-based location lookup with Redis caching
 
@@ -92,8 +93,12 @@ The verdict shown on HTML pages and on the map comes from `src/Air/Verdict/` (`A
 matches the station pages. The rest of the API below `/api` keeps using `PollutionDataFactory` and `LevelCalculator` and ends at
 level 5; uvindex.jetzt depends on it, so do not change it.
 
-Only `Station/history.html.twig` (behind a feature flag) still uses `layout.html.twig` with the `app` entries
-(Bootstrap 5, Chart.js).
+`/{stationCode}/history` (`src/Air/History/`, `HistoryChart.js`) shows earlier values: the highest per hour and
+pollutant, at most 31 days, `from`/`until` as German calendar days. The page is always reachable; the flag
+`station_history` only controls the link on the station page and is off.
+
+The old Bootstrap layout is gone. Its npm packages (`bootstrap`, `chart.js`, `datatables.net-bs5`, `font-awesome`,
+`leaflet-extra-markers`, `maplibre-gl` etc.) are still listed in `package.json` but no longer imported.
 
 ## Infrastructure
 
