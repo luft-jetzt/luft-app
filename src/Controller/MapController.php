@@ -8,18 +8,18 @@ use Symfony\Component\HttpFoundation\Response;
 class MapController extends AbstractController
 {
     /**
-     * Schadstoff-Chips der Übersichtskarte: identifier = API-Parameter `pollutant`
-     * von /api/map/stations.geojson, Label = Anzeige im Chip.
+     * Schadstoffauswahl der Übersichtskarte: identifier = API-Parameter `pollutant`
+     * von /api/map/stations.geojson, Label = Beschriftung. Die gefragtesten stehen vorn.
      */
     private const array POLLUTANT_CHIPS = [
-        ['identifier' => 'all', 'label' => 'Gesamtindex'],
+        ['identifier' => 'all', 'label' => 'Gesamt'],
         ['identifier' => 'pm10', 'label' => 'PM10'],
         ['identifier' => 'pm25', 'label' => 'PM2,5'],
         ['identifier' => 'no2', 'label' => 'NO₂'],
         ['identifier' => 'o3', 'label' => 'O₃'],
+        ['identifier' => 'uvindex', 'label' => 'UV'],
         ['identifier' => 'so2', 'label' => 'SO₂'],
         ['identifier' => 'co', 'label' => 'CO'],
-        ['identifier' => 'uvindex', 'label' => 'UV-Index'],
         ['identifier' => 'temperature', 'label' => 'Temperatur'],
     ];
 
@@ -32,8 +32,6 @@ class MapController extends AbstractController
 
         return $this->render('Atmosphaere/map.html.twig', [
             'pollutants' => self::POLLUTANT_CHIPS,
-            // Legenden-Stufen (Himmel-Zustand 1–5); Labels liefert at_verdict() im Template.
-            'legendLevels' => range(1, 5),
         ]);
     }
 }

@@ -2,7 +2,6 @@
 
 namespace App\Controller;
 
-use App\Air\PollutionDataFactory\PollutionDataFactory;
 use App\Entity\City;
 use App\Entity\Station;
 use Doctrine\Persistence\ManagerRegistry;
@@ -18,20 +17,6 @@ abstract class AbstractController extends FrameworkAbstractController
     protected function getStationListForCity(City $city): array
     {
         return $this->managerRegistry->getRepository(Station::class)->findActiveStationsForCity($city);
-    }
-
-    protected function createViewModelListForStationList(PollutionDataFactory $pollutionDataFactory, array $stationList): array
-    {
-        $stationViewModelList = [];
-
-        /** @var Station $station */
-        foreach ($stationList as $station) {
-            $stationViewModelList[$station->getStationCode()] = $pollutionDataFactory
-                ->setStation($station)
-                ->createDecoratedPollutantList();
-        }
-
-        return $stationViewModelList;
     }
 
     protected function getCityBySlug(string $citySlug): ?City

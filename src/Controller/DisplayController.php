@@ -4,17 +4,18 @@ namespace App\Controller;
 
 use App\Air\Geocoding\Guesser\CityGuesserInterface;
 use App\Air\Geocoding\RequestConverter\RequestConverterInterface;
-use App\Air\PollutionDataFactory\PollutionDataFactoryInterface;
 use App\Air\SeoPage\SeoPage;
+use App\Air\Verdict\AirVerdictFactory;
 use App\Breadcrumbs\Breadcrumbs;
 use App\Entity\City;
+use App\Repository\DataRepository;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\RouterInterface;
 
 class DisplayController extends AbstractController
 {
-    public function indexAction(Request $request, SeoPage $seoPage, RequestConverterInterface $requestConverter, PollutionDataFactoryInterface $pollutionDataFactory, CityGuesserInterface $cityGuesser, Breadcrumbs $breadcrumbs, RouterInterface $router): Response
+    public function indexAction(Request $request, SeoPage $seoPage, RequestConverterInterface $requestConverter, DataRepository $dataRepository, AirVerdictFactory $verdictFactory, CityGuesserInterface $cityGuesser, Breadcrumbs $breadcrumbs, RouterInterface $router): Response
     {
         $coord = $requestConverter->getCoordByRequest($request);
 
@@ -22,12 +23,7 @@ class DisplayController extends AbstractController
             return $this->redirectToRoute('frontpage');
         }
 
-        $viewModelList = $pollutionDataFactory->setCoord($coord)->createDecoratedPollutantList();
-
-        if (0 === count($viewModelList)) {
-            return $this->noStationAction();
-        }
-
+        $verdict = $verdictFactory->createForCoord($coord, $dataRepository->findCurrentDataAroundCoord($coord));
         $cityName = $cityGuesser->guess($coord);
 
         $seoPage->setStandardPreviewPhoto();
@@ -56,16 +52,11 @@ class DisplayController extends AbstractController
         }
 
         return $this->render('Atmosphaere/result.html.twig', [
-            'pollutantList' => $viewModelList,
+            'verdict' => $verdict,
             'cityName' => $cityName,
             'coord' => $coord,
             'city' => $city,
         ]);
-    }
-
-    public function noStationAction(): Response
-    {
-        return $this->render('Default/no_stations.html.twig');
     }
 
     #[\Override]

@@ -1,7 +1,8 @@
 {% extends 'Atmosphaere/base.html.twig' %}
+{% import 'Atmosphaere/_bausteine.html.twig' as b %}
 
-{% block sky_class %}at-idle{% endblock %}
-{% block theme_color %}#1c2145{% endblock %}
+{% block himmel %}karte{% endblock %}
+{% block bereich %}karte{% endblock %}
 
 {% block structured_data %}
     {# json_encode escapt Slashes (\/) — dadurch kann kein </script> in den Inhalt gelangen. #}
@@ -15,43 +16,23 @@
     }|json_encode|raw }}</script>
 {% endblock %}
 
-{# Auf der Karte selbst führt der Footer-Link zurück zur Startseite statt auf die eigene Seite. #}
-{% block foot_nav %}<a href="{{ path('display') }}">Startseite</a>{% endblock %}
-
 {% block content %}
-    <div class="at-detailhead">
-        <a class="at-backbtn" href="{{ path('display') }}" aria-label="Zurück">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><path d="M15 18l-6-6 6-6"/></svg>
-        </a>
-        <h1 class="at-title">Luftqualitäts-Karte Deutschland</h1>
+    <div class="buehne buehne--karte">
+        <div class="karte karte--gross"><div class="karte__flaeche" data-karte="{{ path('api_map_stations') }}"></div></div>
+        <p class="karte__quelle">© <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a></p>
+        <button class="zumir" type="button" data-karte-standort>{{ b.symbol('standort') }}<span>Zu mir</span></button>
     </div>
-
-    <div class="at-mapchips" data-at-map-chips role="group" aria-label="Schadstoff wählen">
-        {% for pollutant in pollutants %}
-            <button type="button"
-                    class="at-mapchip{% if loop.first %} is-active{% endif %}"
-                    data-at-pollutant="{{ pollutant.identifier }}"
-                    {% if loop.first %}aria-pressed="true"{% else %}aria-pressed="false"{% endif %}>{{ pollutant.label }}</button>
-        {% endfor %}
-    </div>
-
-    <div class="at-mapwrap">
-        <div class="at-map at-map--full" data-at-map-overview data-at-map-url="{{ path('api_map_stations') }}"></div>
-
-        <button type="button" class="at-map-locate" data-at-map-locate>
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="8"/></svg>
-            Zu mir
-        </button>
-
-        <p class="at-map-error" data-at-map-error hidden></p>
-
-        <div class="at-map-legend" aria-label="Legende">
-            {% for level in legendLevels %}
-                <span class="at-map-legend__item"><i style="background: var(--aqi-{{ level }})"></i>{{ at_verdict(level) }}</span>
+    <div class="blatt blatt--karte">
+        <h1 class="nur-vorlesen">Luftqualitäts-Karte Deutschland</h1>
+        <div class="wahl" role="group" aria-label="Schadstoff">
+            {% for pollutant in pollutants %}
+                <button type="button" class="wahl__knopf" data-schadstoff="{{ pollutant.identifier }}" aria-pressed="{{ loop.first ? 'true' : 'false' }}">{{ pollutant.label }}</button>
             {% endfor %}
-            <span class="at-map-legend__item"><i class="at-map-legend__none"></i>Keine Daten</span>
         </div>
+        <div class="auswahl" data-karte-auswahl aria-live="polite"><p class="leise">Tippe auf einen Punkt, um mehr zu sehen.</p></div>
+        <p class="meldung karte__fehler" role="status" data-karte-fehler hidden></p>
+        {{ b.skala() }}
+        <p class="leise skala__hinweis">Kleine Punkte bekommen beim Heranzoomen ihre Ziffer. Dann kommen auch die Bürgersensoren von Sensor.Community dazu.</p>
+        {{ block('fuss') }}
     </div>
-
-    <p class="at-map-note">Amtliche Stationen sind immer sichtbar; ab Zoomstufe 9 erscheinen zusätzlich Sensor.Community-Messpunkte für den Kartenausschnitt.</p>
 {% endblock %}

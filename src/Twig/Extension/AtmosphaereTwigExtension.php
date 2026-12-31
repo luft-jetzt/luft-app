@@ -69,7 +69,6 @@ class AtmosphaereTwigExtension extends AbstractExtension
             new TwigFunction('at_sky_color', $this->skyColor(...)),
             new TwigFunction('at_verdict', $this->verdict(...)),
             new TwigFunction('at_subtitle', $this->subtitle(...)),
-            new TwigFunction('at_scale_position', $this->scalePosition(...)),
             new TwigFunction('at_reason', $this->reason(...)),
             new TwigFunction('at_pollutant_name', $this->pollutantName(...)),
             new TwigFunction('at_time_ago', $this->timeAgo(...)),
@@ -132,15 +131,6 @@ class AtmosphaereTwigExtension extends AbstractExtension
             $seconds < 86400 => sprintf('vor %d Std', round($seconds / 3600)),
             1 === $days => 'vor 1 Tag',
             default => sprintf('vor %d Tagen', $days),
-        };
-    }
-
-    /** Position des Skalenmarkers in Prozent (Himmel-Zustand 1–5 → 10 %…90 %). */
-    public function scalePosition(int $skyLevel): int
-    {
-        return match ($skyLevel) {
-            1 => 10, 2 => 32, 3 => 52, 4 => 72, 5 => 92,
-            default => 50,
         };
     }
 }
