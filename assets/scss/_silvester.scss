@@ -44,7 +44,7 @@
 .sv-readout__item--main b { font-weight: 700; }
 
 // Beim Hineinspringen bleibt die Ablesung darüber sichtbar.
-.sv-plot { height: var(--sv-chart-height); scroll-margin-top: 72px;
+.sv-plot { height: var(--sv-chart-height); scroll-margin-top: 60px;
   cursor: crosshair; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; outline: none; }
 .sv-plot:focus-visible { outline: 2px solid var(--sv-ink); outline-offset: 4px; border-radius: 4px; }
 .sv-plot svg { display: block; overflow: visible; }
