@@ -7,13 +7,7 @@
 {% block zurueck %}{{ include('Atmosphaere/_zurueck.html.twig', { ziel: path('frontpage'), nur_intern: true }) }}{% endblock %}
 {% block kopf_kurz %}{{ b.kopf_kurz(ort, verdict.level) }}{% endblock %}
 
-{% block buehne %}
-    {% if verdict.level or not verdict.nearest %}
-        {{ b.urteil(ort, verdict.level) }}
-    {% else %}
-        {{ b.urteil(ort, 0, '', 'Keine Messstation in der Nähe', 'Die nächste Station, ' ~ at_station_name(verdict.nearest.station) ~ ', ist ' ~ verdict.nearest.distance|number_format(0, ',', '.') ~ ' km entfernt.') }}
-    {% endif %}
-{% endblock %}
+{% block buehne %}{{ b.ortsurteil(ort, verdict) }}{% endblock %}
 
 {% block blatt %}
     {{ b.urteilsskala(verdict) }}

@@ -17,13 +17,7 @@
     }|json_encode|raw }}</script>
 {% endblock %}
 
-{% block buehne %}
-    {% if verdict.level or not verdict.nearest %}
-        {{ b.urteil(city.name, verdict.level, 'Luft in') }}
-    {% else %}
-        {{ b.urteil(city.name, 0, 'Luft in', 'Keine Messstation in der Nähe', 'Die nächste Station, ' ~ at_station_name(verdict.nearest.station) ~ ', ist ' ~ verdict.nearest.distance|number_format(0, ',', '.') ~ ' km entfernt.') }}
-    {% endif %}
-{% endblock %}
+{% block buehne %}{{ b.ortsurteil(city.name, verdict, 'Luft in') }}{% endblock %}
 
 {% block blatt %}
     {{ b.urteilsskala(verdict) }}

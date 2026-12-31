@@ -121,4 +121,15 @@
     <p class="buehne__satz">{{ satz ?? at_subtitle(level) }}</p>
 {% endmacro %}
 
+{# Urteil am Ort. Ohne Urteil: Aktuell heißt „in den letzten fünf Stunden gemessen"; eine Station ohne
+   frische Werte kann also trotzdem in der Nähe stehen. Der Text behauptet deshalb nichts darüber. #}
+{% macro ortsurteil(name, verdict, vorsatz = '') %}
+    {% import _self as b %}
+    {% if verdict.level or not verdict.nearest %}
+        {{ b.urteil(name, verdict.level, vorsatz) }}
+    {% else %}
+        {{ b.urteil(name, 0, vorsatz, 'Keine aktuellen Werte in der Nähe', 'Die nächste Station mit aktuellen Werten, ' ~ at_station_name(verdict.nearest.station) ~ ', ist ' ~ verdict.nearest.distance|number_format(0, ',', '.') ~ ' km entfernt.') }}
+    {% endif %}
+{% endmacro %}
+
 {% macro kopf_kurz(name, level) %}{% if level %}<div class="kopf__kurz" aria-hidden="true"><span>{{ name }}</span><b>{{ at_verdict(level) }}</b></div>{% endif %}{% endmacro %}
