@@ -218,6 +218,8 @@ class AirVerdictFactory
     }
 
     /**
+     * Stufe je Station aus denselben Zeilen wie auf ihrer eigenen Seite {@see self::createForStation()}.
+     *
      * @param list<Measurement> $measurements
      *
      * @return list<StationLevel>
@@ -232,7 +234,7 @@ class AirVerdictFactory
 
         return array_values(array_map(fn (array $group): StationLevel => new StationLevel(
             $group[0]->station,
-            $this->maxLevel($group),
+            $this->maxLevel($this->selectPerPollutant($group, $this->newest(...))),
             $group[0]->distance,
             $this->newest($group)->measuredAt,
         ), $groups));

@@ -173,6 +173,7 @@ class AirVerdictFactoryTest extends TestCase
 
         $this->assertSame(['uvindex'], $this->identifiers($verdict->measurements));
         $this->assertSame(1, $verdict->level);
+        $this->assertSame(1, $verdict->stations[0]->level, 'Die Liste zeigt dieselbe Stufe wie das Urteil');
     }
 
     public function testValuesOlderThanADayAreShownButNotRated(): void
