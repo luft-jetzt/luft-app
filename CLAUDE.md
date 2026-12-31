@@ -48,7 +48,8 @@ The core domain logic lives in `src/Air/` with these key subsystems:
 - **AirQuality/** — Pollution levels (`PollutionLevelInterface`) and level colors (`LevelColorsInterface`) are auto-registered via their respective compiler passes
 - **DataRetriever/** — `ChainedDataRetriever` chains multiple `DataRetrieverInterface` implementations (PostGIS, Adhoc)
 - **DataPersister/** — `PersisterInterface` with `PostgisPersister` for writing data
-- **PollutionDataFactory/** — Factory pattern creating pollution data ViewModels
+- **PollutionDataFactory/** — Factory pattern creating pollution data ViewModels (API only)
+- **History/** — Earlier values of a station for `/{stationCode}/history`
 - **Analysis/** — Specialized analyses (Fireworks/New Year PM10, EU limit thresholds, Corona-era air quality)
 - **Geocoding/** — Nominatim-based location lookup with Redis caching
 
@@ -86,8 +87,12 @@ The verdict shown on HTML pages comes from `src/Air/Verdict/` (`AirVerdictFactor
 25 km radius, one value per pollutant). The API below `/api` keeps using `PollutionDataFactory` and ends at level 5;
 `HighestLimit` adds the sixth LQI level ("sehr schlecht") for display only, on the map in `StationMap.js`.
 
-Only `Station/history.html.twig` (behind a feature flag) still uses `layout.html.twig` with the `app` entries
-(Bootstrap 5, Chart.js).
+`/{stationCode}/history` (`src/Air/History/`, `HistoryChart.js`) shows earlier values: the highest per hour and
+pollutant, at most 31 days, `from`/`until` as German calendar days. The page is always reachable; the flag
+`station_history` only controls the link on the station page and is off.
+
+The old Bootstrap layout is gone. Its npm packages (`bootstrap`, `chart.js`, `datatables.net-bs5`, `font-awesome`,
+`leaflet-extra-markers`, `maplibre-gl` etc.) are still listed in `package.json` but no longer imported.
 
 ## Infrastructure
 
