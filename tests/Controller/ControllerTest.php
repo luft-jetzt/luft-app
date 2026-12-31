@@ -37,6 +37,17 @@ class ControllerTest extends WebTestCase
         $this->assertSelectorTextContains('html h2', 'Datenschutzerklärung');
     }
 
+    public function testLimitsPage(): void
+    {
+        $client = static::createClient();
+
+        $client->request('GET', '/grenzwerte');
+
+        $this->assertEquals(200, $client->getResponse()->getStatusCode());
+        $this->assertSelectorTextContains('.tabelle tbody tr:last-child', 'über 100 µg/m³');
+        $this->assertStringNotContainsString('air_quality.', (string) $client->getResponse()->getContent());
+    }
+
     public function testSilvesterPage(): void
     {
         $client = static::createClient();

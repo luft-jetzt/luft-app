@@ -1,0 +1,39 @@
+{# Textseite: Titel im Himmel, Lesetext auf dem Blatt, am Ende die Wege zu den übrigen Textseiten. #}
+{% extends 'Atmosphaere/base.html.twig' %}
+{% import 'Atmosphaere/_bausteine.html.twig' as b %}
+
+{% block structured_data %}
+    {% set eintraege = [] %}
+    {% for item in breadcrumbs() %}
+        {% set eintrag = { '@type': 'ListItem', 'position': loop.index, 'name': item.text } %}
+        {% if item.url %}{% set eintrag = eintrag|merge({ 'item': absolute_url(item.url) }) %}{% endif %}
+        {% set eintraege = eintraege|merge([eintrag]) %}
+    {% endfor %}
+    {% if eintraege %}
+        {{ b.json_ld({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': eintraege }) }}
+    {% endif %}
+{% endblock %}
+
+{% block zurueck %}{{ include('Atmosphaere/_zurueck.html.twig', { ziel: path('frontpage'), nur_intern: true }) }}{% endblock %}
+{% block buehne_klasse %}buehne--text{% endblock %}
+{% block buehne %}<h1 class="titel">{% block ueberschrift %}{% endblock %}</h1>{% endblock %}
+
+{% block blatt %}
+    <div class="text">
+        {% block text %}{% endblock %}
+    </div>
+
+    <nav class="abschnitt" aria-labelledby="mehr">
+        <h2 class="abschnitt__titel" id="mehr">Mehr zum Thema</h2>
+        <ul class="liste">
+            {% for route, titel in {
+                pollutant_pm10: 'Feinstaub', pollutant_no2: 'Stickstoffdioxid', pollutant_so2: 'Schwefeldioxid',
+                pollutant_co: 'Kohlenmonoxid', pollutant_o3: 'Ozon', limits: 'Grenzwerte', 'app.swagger_ui': 'Programmierschnittstelle (API)',
+            } %}
+                {% if route != app.current_route %}
+                    <li><a class="zeile zeile--schlicht" href="{{ path(route) }}"><span class="zeile__haupt"><b>{{ titel }}</b></span><svg class="symbol" aria-hidden="true"><use href="#i-weiter"/></svg></a></li>
+                {% endif %}
+            {% endfor %}
+        </ul>
+    </nav>
+{% endblock %}

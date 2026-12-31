@@ -3,10 +3,11 @@
 namespace App\Controller;
 
 use App\Air\PollutionDataFactory\HistoryDataFactoryInterface;
-use App\Air\PollutionDataFactory\PollutionDataFactory;
 use App\Air\SeoPage\SeoPageInterface;
+use App\Air\Verdict\AirVerdictFactory;
 use App\Breadcrumbs\Breadcrumbs;
 use App\Entity\Station;
+use App\Repository\DataRepository;
 use Carbon\Carbon;
 use Flagception\Bundle\FlagceptionBundle\Annotations\Feature;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
@@ -16,11 +17,9 @@ use Symfony\Component\Routing\RouterInterface;
 
 class StationController extends AbstractController
 {
-    public function stationAction(#[MapEntity(expr: 'repository.findOneByStationCode(stationCode)')] Station $station, SeoPageInterface $seoPage, PollutionDataFactory $pollutionDataFactory, Breadcrumbs $breadcrumbs, RouterInterface $router): Response
+    public function stationAction(#[MapEntity(expr: 'repository.findOneByStationCode(stationCode)')] Station $station, SeoPageInterface $seoPage, DataRepository $dataRepository, AirVerdictFactory $verdictFactory, Breadcrumbs $breadcrumbs, RouterInterface $router): Response
     {
-        $viewModelList = $pollutionDataFactory
-            ->setStation($station)
-            ->createDecoratedPollutantList();
+        $verdict = $verdictFactory->createForStation($station, $dataRepository->findCurrentDataForStation($station));
 
         $stationName = str_replace('Messstation ', '', $station->getTitle() ?: $station->getStationCode());
 
@@ -41,11 +40,9 @@ class StationController extends AbstractController
                 ->setStandardPreviewPhoto();
         }
 
-        // Neugestaltung „Atmosphäre": Stationsseite im neuen Look (verifiziert über
-        // /vorschau/station/… vor der Umstellung). Alte Bootstrap-Ansicht: Default/station.html.twig.
         return $this->render('Atmosphaere/station.html.twig', [
             'station' => $station,
-            'pollutantList' => $viewModelList,
+            'verdict' => $verdict,
         ]);
     }
 

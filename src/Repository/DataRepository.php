@@ -38,6 +38,43 @@ LIMIT 10';
         return $query->getResult();
     }
 
+    /**
+     * Aktuelle Werte rund um eine Koordinate für die HTML-Seiten: je Schadstoff die nächste amtliche
+     * Station und der nächste Bürgersensor, dazu auf Wunsch die insgesamt nächsten Stationen. Von jeder
+     * gefundenen Station kommen alle aktuellen Werte, damit ihre Stufe dieselbe ist wie auf ihrer Seite.
+     * CO2 bleibt außen vor. {@see self::findCurrentDataForCoord()} gehört zur API und bleibt unverändert.
+     *
+     * @return list<Data>
+     */
+    public function findCurrentDataAroundCoord(CoordInterface $coord, int $additionalStations = 0): array
+    {
+        // Quadrat der Entfernung in km auf der Ebene: genau genug für die Reihenfolge, die
+        // angezeigten Kilometer rechnet der DistanceCalculator.
+        $sql = 'WITH measured AS (
+    SELECT station_id, station_code, pollutant, provider IS NOT DISTINCT FROM \'ld\' AS citizen,
+           power((latitude - :latitude) * 111.2, 2) + power((longitude - :longitude) * 111.2 * cos(radians(:latitude)), 2) AS distance
+    FROM current_data
+    WHERE pollutant != :co2
+), nearest AS (
+    (SELECT DISTINCT ON (pollutant, citizen) station_id FROM measured ORDER BY pollutant, citizen, distance, station_code)
+    UNION
+    (SELECT station_id FROM measured GROUP BY station_id, station_code, distance ORDER BY distance, station_code LIMIT :additionalStations)
+)
+SELECT DISTINCT ON (station_code, pollutant) id, value, pollutant, date_time,
+       station_id, title, latitude, longitude, station_code, station_type, provider
+FROM current_data
+WHERE pollutant != :co2 AND station_id IN (SELECT station_id FROM nearest)
+ORDER BY station_code, pollutant, date_time DESC';
+
+        return $this->getEntityManager()
+            ->createNativeQuery($sql, $this->createDataStationResultSetMapping('id'))
+            ->setParameter('latitude', $coord->getLatitude())
+            ->setParameter('longitude', $coord->getLongitude())
+            ->setParameter('co2', PollutantInterface::POLLUTANT_CO2)
+            ->setParameter('additionalStations', $additionalStations)
+            ->getResult();
+    }
+
     public function findCurrentDataForStation(Station $station): array
     {
         $rsm = $this->createDataStationResultSetMapping('id');

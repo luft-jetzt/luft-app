@@ -1,0 +1,139 @@
+{# Wiederkehrende Teile der Seiten. Daten werden überall normal escapt. #}
+
+{% macro symbol(name) %}<svg class="symbol" aria-hidden="true"><use href="#i-{{ name }}"/></svg>{% endmacro %}
+
+{# Strukturierte Daten. < > & stehen als \u003C usw. im Block: So kann kein Stationsname ihn beenden
+   („</script>") oder den Parser in den Zustand versetzen, der das echte Ende verschluckt („<!--<script>"). #}
+{% macro json_ld(daten) %}<script type="application/ld+json">{{ daten|json_encode(constant('JSON_HEX_TAG') b-or constant('JSON_HEX_AMP'))|raw }}</script>{% endmacro %}
+
+{% macro zeit(dateTime) %}<time datetime="{{ dateTime|date('c') }}" title="{{ dateTime|date('d.m.Y, H:i', 'Europe/Berlin') }} Uhr" data-zeit="{{ dateTime|date('U') }}">{{ at_time_ago(dateTime) }}</time>{% endmacro %}
+
+{# Skala: am Ort mit hervorgehobener Stufe, ohne Stufe als Legende mit Ziffern und Wörtern. #}
+{% macro skala(jetzt = 0) %}
+    <ol class="skala{{ jetzt ? '' : ' skala--legende' }}" aria-label="{{ jetzt ? 'Stufe ' ~ jetzt ~ ' von 5' : 'Legende' }}">
+        {% for stufe in 1..5 %}
+            <li class="skala__stufe{{ stufe == jetzt ? ' skala__stufe--jetzt' }}"{% if stufe == jetzt %} aria-current="true"{% endif %}><span class="skala__balken stufe-{{ stufe }}" aria-hidden="true">{{ jetzt ? '' : stufe }}</span><span class="{{ jetzt ? 'nur-vorlesen' : 'skala__wort' }}">{{ at_verdict(stufe) }}</span></li>
+        {% endfor %}
+    </ol>
+{% endmacro %}
+
+{# Skala samt Begründung, darunter bei älteren Werten der Stand. #}
+{% macro urteilsskala(verdict) %}
+    {% import _self as b %}
+    {% if verdict.level %}
+        {% set entscheidend = verdict.decisive|first %}
+        <div>
+            {{ b.skala(verdict.level) }}
+            <p class="leise skala__hinweis">Stufe {{ verdict.level }} von 5, {{ at_reason(verdict) }}{% if entscheidend.measuredAt|date('U') < 'now'|date('U') - 5 * 3600 %}. Letzte Messung {{ b.zeit(entscheidend.measuredAt) }}{% endif %}</p>
+        </div>
+    {% endif %}
+{% endmacro %}
+
+{% macro wert(messung) %}<span class="zeile__wert">{{ messung.value|number_format(messung.pollutant.decimals, ',', '.') }}{% if messung.pollutant.unitPlain %} <small>{{ messung.pollutant.unitPlain }}</small>{% endif %}</span>{% endmacro %}
+
+{% macro messwert(messung, mitZeit = false, mitStation = false) %}
+    {% import _self as b %}
+    <li>
+        <div class="zeile">
+            <span class="tupfer stufe-{{ messung.level }}" aria-hidden="true"></span>
+            <span class="zeile__haupt"><b>{{ at_pollutant_name(messung.pollutant) }}</b><span class="leise">{{ messung.level ? at_verdict(messung.level) : (messung.outdated ? 'Veraltet' : 'Ohne Bewertung') }}{% if mitStation %}, {{ at_station_name(messung.station) }}{% endif %}{% if mitZeit %}, {{ b.zeit(messung.measuredAt) }}{% endif %}</span></span>
+            {{ b.wert(messung) }}
+        </div>
+    </li>
+{% endmacro %}
+
+{% macro messwerte(verdict, mitStation = false) %}
+    {% import _self as b %}
+    {% if verdict.measurements %}
+        {% set gemeinsam = verdict.commonTime %}
+        <section class="abschnitt">
+            <div class="abschnitt__kopf"><h2 class="abschnitt__titel">Messwerte</h2>{% if gemeinsam %}<span class="leise">{{ b.zeit(gemeinsam) }}</span>{% endif %}</div>
+            <ul class="liste">
+                {% for messung in verdict.measurements %}{{ b.messwert(messung, not gemeinsam, mitStation) }}{% endfor %}
+            </ul>
+        </section>
+    {% endif %}
+{% endmacro %}
+
+{# „Gut, 3,0 km, amtlich"; „Bürgersensor" steht schon im Namen, wenn der Station ein Titel fehlt. #}
+{% macro station(eintrag) %}
+    {% import _self as b %}
+    {% set name = at_station_name(eintrag.station) %}
+    {% set art = at_station_kind(eintrag.station) %}
+    <li>
+        <a class="zeile" href="{{ path('station', { stationCode: eintrag.station.stationCode }) }}">
+            <span class="tupfer stufe-{{ eintrag.level }}" aria-hidden="true"></span>
+            <span class="zeile__haupt"><b>{{ name }}</b><span class="leise">{% if eintrag.level %}{{ at_verdict(eintrag.level) }}{% else %}Letzte Messung {{ b.zeit(eintrag.measuredAt) }}{% endif %}{% if eintrag.distance is not null %}, {{ eintrag.distance|number_format(1, ',', '.') }} km{% endif %}{% if name starts with art %}, Sensor.Community{% else %}, {{ art }}{% endif %}</span></span>
+            {{ b.symbol('weiter') }}
+        </a>
+    </li>
+{% endmacro %}
+
+{% macro stationen(verdict) %}
+    {% import _self as b %}
+    {% if verdict.stations %}
+        <section class="abschnitt">
+            <h2 class="abschnitt__titel">Messstationen</h2>
+            <ul class="liste">{% for eintrag in verdict.stations %}{{ b.station(eintrag) }}{% endfor %}</ul>
+        </section>
+    {% endif %}
+{% endmacro %}
+
+{% macro weiter_entfernt(verdict) %}
+    {% import _self as b %}
+    {% if verdict.farther %}
+        <section class="abschnitt">
+            <h2 class="abschnitt__titel">Weiter entfernt</h2>
+            <p class="leise">Diese Werte zählen nicht zum Urteil.</p>
+            <ul class="liste">
+                {% for messung in verdict.farther %}
+                    <li>
+                        <a class="zeile" href="{{ path('station', { stationCode: messung.station.stationCode }) }}">
+                            <span class="tupfer stufe-{{ messung.level }}" aria-hidden="true"></span>
+                            <span class="zeile__haupt"><b>{{ at_pollutant_name(messung.pollutant) }}</b><span class="leise">{{ at_verdict(messung.level) }}, {{ messung.distance|number_format(0, ',', '.') }} km, {{ at_station_name(messung.station) }}</span></span>
+                            {{ b.wert(messung) }}
+                        </a>
+                    </li>
+                {% endfor %}
+            </ul>
+        </section>
+    {% endif %}
+{% endmacro %}
+
+{# Kleine Karte. ich: {lat, lon} des gesuchten Orts; ziel: Adresse, wenn die Karte ein Link ist. #}
+{% macro kleine_karte(titel, eintraege, ich = null, ziel = null, beschreibung = 'Lage der Station') %}
+    {% set punkte = [] %}
+    {% for eintrag in eintraege %}
+        {% if eintrag.station.latitude and eintrag.station.longitude %}
+            {% set punkte = punkte|merge([{ lat: eintrag.station.latitude, lon: eintrag.station.longitude, level: eintrag.level }]) %}
+        {% endif %}
+    {% endfor %}
+    {% if punkte %}
+        <section class="abschnitt">
+            <h2 class="abschnitt__titel">{{ titel }}</h2>
+            {% if ziel %}<a class="karte karte--klein" href="{{ ziel }}" aria-label="Zur Deutschlandkarte">{% else %}<div class="karte karte--klein" role="img" aria-label="{{ beschreibung }}">{% endif %}
+                <span class="karte__flaeche" data-kleine-karte="{{ punkte|json_encode }}"{% if ich %} data-ich="{{ ich|json_encode }}"{% endif %}></span>
+            {% if ziel %}</a>{% else %}</div>{% endif %}
+            <p class="leise karte__vermerk">Karte: © <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a></p>
+        </section>
+    {% endif %}
+{% endmacro %}
+
+{# Himmel mit Ort, Urteil und Satz. vorsatz wird nur vorgelesen (und indexiert). #}
+{% macro urteil(name, level, vorsatz = '', leer = 'Keine aktuellen Werte', satz = null) %}
+    <h1><span class="buehne__ort">{% if vorsatz %}<span class="nur-vorlesen">{{ vorsatz }} </span>{% endif %}{{ name }}<span class="nur-vorlesen">: </span></span>{% if level %}<span class="urteil urteil--{{ level }}">{{ at_verdict(level) }}</span>{% else %}<span class="frage frage--ort">{{ leer }}</span>{% endif %}</h1>
+    <p class="buehne__satz">{{ satz ?? at_subtitle(level) }}</p>
+{% endmacro %}
+
+{# Urteil am Ort. Ohne Urteil: Aktuell heißt „in den letzten fünf Stunden gemessen"; eine Station ohne
+   frische Werte kann also trotzdem in der Nähe stehen. Der Text behauptet deshalb nichts darüber. #}
+{% macro ortsurteil(name, verdict, vorsatz = '') %}
+    {% import _self as b %}
+    {% if verdict.level or not verdict.nearest %}
+        {{ b.urteil(name, verdict.level, vorsatz) }}
+    {% else %}
+        {{ b.urteil(name, 0, vorsatz, 'Keine aktuellen Werte in der Nähe', 'Die nächste Station mit aktuellen Werten, ' ~ at_station_name(verdict.nearest.station) ~ ', ist ' ~ verdict.nearest.distance|number_format(0, ',', '.') ~ ' km entfernt.') }}
+    {% endif %}
+{% endmacro %}
+
+{% macro kopf_kurz(name, level) %}{% if level %}<div class="kopf__kurz" aria-hidden="true"><span>{{ name }}</span><b>{{ at_verdict(level) }}</b></div>{% endif %}{% endmacro %}

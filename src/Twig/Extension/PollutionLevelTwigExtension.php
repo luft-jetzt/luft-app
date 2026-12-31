@@ -19,17 +19,11 @@ class PollutionLevelTwigExtension extends AbstractExtension
     public function getFunctions(): array
     {
         return [
-            new TwigFunction('max_pollution_level', $this->maxPollutionLevel(...), ['is_safe' => ['raw']]),
             new TwigFunction('max_pollution_color_name', $this->maxPollutionColorName(...), ['is_safe' => ['raw']]),
             new TwigFunction('pollution_color', $this->pollutionColor(...), ['is_safe' => ['raw']]),
             new TwigFunction('pollution_color_name', $this->pollutionColorName(...), ['is_safe' => ['raw']]),
             new TwigFunction('pollution_levels', $this->getLevelsForPollutant(...), ['is_safe' => ['raw']]),
         ];
-    }
-
-    public function maxPollutionLevel(array $pollutionList): int
-    {
-        return $this->levelColorHandler->maxPollutionLevel($pollutionList);
     }
 
     public function maxPollutionColorName(array $pollutionList): string

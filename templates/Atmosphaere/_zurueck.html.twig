@@ -1,0 +1,3 @@
+{# Zurück: Kommt der Besuch von einer anderen Seite hier, geht JavaScript im Verlauf zurück, sonst
+   gilt das Ziel. nur_intern: Pfeil erst zeigen, wenn es ein Zurück im Verlauf gibt. #}
+<a class="kopf__zurueck" href="{{ ziel }}" aria-label="Zurück" data-zurueck{% if nur_intern|default(false) %} hidden{% endif %}><svg class="symbol" aria-hidden="true"><use href="#i-zurueck"/></svg></a>

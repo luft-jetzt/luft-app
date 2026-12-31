@@ -1,0 +1,14 @@
+{# Ortssuche. Ohne JavaScript schickt das Formular die Eingabe an /display. #}
+{% import 'Atmosphaere/_bausteine.html.twig' as b %}
+<form class="suche" role="search" action="{{ path('display') }}" data-suche>
+    <label class="suche__feld">
+        {{ b.symbol('suche') }}
+        <span class="nur-vorlesen">Ort, Postleitzahl oder Station suchen</span>
+        <input type="search" name="query" placeholder="Ort, Postleitzahl oder Station" required
+               autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="search" data-suche-eingabe
+               role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="treffer">
+    </label>
+    <button class="suche__schluss" type="button" data-suche-schluss>Abbrechen</button>
+</form>
+<p class="nur-vorlesen" role="status" data-suche-meldung></p>
+<ul class="liste treffer" id="treffer" role="listbox" aria-label="Treffer" data-suche-treffer hidden></ul>

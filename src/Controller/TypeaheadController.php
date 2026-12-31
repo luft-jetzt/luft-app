@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Air\Geocoding\Geocoder\GeocoderInterface;
+use App\Air\Verdict\StationLabel;
 use App\Entity\City;
 use App\Entity\Station;
 use Geocoder\Exception\QuotaExceeded;
@@ -46,6 +47,8 @@ class TypeaheadController extends AbstractController
                 'url' => $url,
                 'stationCode' => $station->getStationCode(),
                 'title' => $station->getTitle(),
+                'name' => StationLabel::name($station),
+                'kind' => StationLabel::kind($station),
             ];
 
             if ($station->getCity()) {

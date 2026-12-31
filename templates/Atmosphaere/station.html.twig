@@ -1,16 +1,18 @@
 {% extends 'Atmosphaere/base.html.twig' %}
+{% import 'Atmosphaere/_bausteine.html.twig' as b %}
 
-{% set maxLevel = max_pollution_level(pollutantList) %}
-{% set sky = at_sky_level(maxLevel) %}
+{% set voller_name = at_station_name(station) %}
+{% set name = voller_name|replace({'Messstation ': ''}) %}
+{% set hat_co2 = verdict.measurements|filter(m => m.pollutant.identifier == 'co2')|length > 0 %}
 
-{% block sky_class %}at-lv{{ sky > 0 ? sky : 2 }}{% if sky == 0 %} at-idle{% endif %}{% endblock %}
-{% block theme_color %}{{ { 1:'#0e2f5a', 2:'#173a63', 3:'#2c3a54', 4:'#3a2d38', 5:'#241f2b' }[sky] ?? '#1c2145' }}{% endblock %}
+{% block himmel %}{{ verdict.level ?: 'ruhe' }}{% endblock %}
+{% block zurueck %}{{ include('Atmosphaere/_zurueck.html.twig', { ziel: station.city ? path('show_city', { citySlug: station.city.slug }) : path('frontpage') }) }}{% endblock %}
+{% block kopf_kurz %}{{ b.kopf_kurz(name, verdict.level) }}{% endblock %}
 
 {% block structured_data %}
     {% set stationName = 'Messstation ' ~ (station.title ?: station.stationCode)|replace({'Messstation ': ''}) %}
     {% set stationUrl = url('station', { stationCode: station.stationCode }) %}
-    {# json_encode escapt Slashes (\/) — dadurch kann kein </script> in den Inhalt gelangen. #}
-    <script type="application/ld+json">{{ {
+    {{ b.json_ld({
         '@context': 'https://schema.org',
         '@type': 'Place',
         'name': stationName,
@@ -21,9 +23,9 @@
             'latitude': station.latitude,
             'longitude': station.longitude,
         },
-    } : {})|json_encode|raw }}</script>
+    } : {})) }}
     {% if station.city %}
-        <script type="application/ld+json">{{ {
+        {{ b.json_ld({
             '@context': 'https://schema.org',
             '@type': 'BreadcrumbList',
             'itemListElement': [
@@ -31,77 +33,49 @@
                 { '@type': 'ListItem', 'position': 2, 'name': station.city.name, 'item': url('show_city', { citySlug: station.city.slug }) },
                 { '@type': 'ListItem', 'position': 3, 'name': stationName, 'item': stationUrl },
             ],
-        }|json_encode|raw }}</script>
+        }) }}
     {% endif %}
 {% endblock %}
 
-{% block content %}
-    <div class="at-detailhead">
-        <a class="at-backbtn" href="{% if station.city %}{{ path('show_city', { citySlug: station.city.slug }) }}{% else %}{{ path('display') }}{% endif %}" aria-label="Zurück">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><path d="M15 18l-6-6 6-6"/></svg>
-        </a>
-        <h1 class="at-title">Messstation {{ (station.title ?: station.stationCode)|replace({'Messstation ': ''}) }}</h1>
-    </div>
+{% block buehne %}
+    {% if hat_co2 and not verdict.level %}
+        {{ b.urteil(name, 0, 'Messstation', 'Ohne Urteil', 'Diese Station misst Kohlenstoffdioxid. Das sagt nichts über die Luftqualität vor Ort.') }}
+    {% elseif verdict.measurements and not verdict.level %}
+        {{ b.urteil(name, 0, voller_name starts with 'Messstation' ? 'Messstation' : '', 'Keine aktuellen Werte', 'Die letzte Messung ist älter als ein Tag.') }}
+    {% else %}
+        {{ b.urteil(name, verdict.level, voller_name starts with 'Messstation' ? 'Messstation' : '', 'Keine aktuellen Werte', verdict.level ? null : 'Für diese Station liegen gerade keine aktuellen Messwerte vor.') }}
+    {% endif %}
+{% endblock %}
 
-    <div class="at-mini-hero">
-        <div class="at-word">{{ at_verdict(sky) }}</div>
-        <div class="at-meta">
-            {% if sky > 0 %}Index {{ sky }}/5 · {% endif %}
-            Station {{ station.stationCode }}{% if station.network %} · {{ station.network.name }}{% endif %}
-        </div>
-        {% if sky > 0 %}<div class="at-scale"><b style="left:{{ at_scale_position(sky) }}%"></b></div>{% endif %}
-        <p class="at-hero__sub" style="margin:12px 0 0; max-width:34ch;">{{ at_subtitle(sky) }}</p>
-    </div>
+{% block blatt %}
+    {{ b.urteilsskala(verdict) }}
 
-    <div class="at-section-label">Messwerte</div>
-    <div class="at-list">
-        {% for group in pollutantList %}
-            {% for vm in group %}
-                {% set dl = at_sky_level(vm.pollutionLevel) %}
-                <div class="at-row">
-                    <span class="at-row__nm">
-                        <i style="background: {{ dl > 0 ? 'var(--aqi-' ~ dl ~ ')' : 'rgba(255,255,255,.45)' }}"></i>{{ vm.pollutant.name }}
-                    </span>
-                    <span class="at-row__v">{{ vm.data.value|number_format(vm.pollutant.decimals, ',', '.') }} <small>{{ vm.pollutant.unitHtml|raw }}</small></span>
-                    <span style="font-size:10.5px; opacity:.7; text-align:right;">
-                        <time data-time-ago-timestamp="{{ vm.data.dateTime|date('U') }}">{{ vm.data.dateTime|date('H:i', 'Europe/Berlin') }}</time>
-                    </span>
-                </div>
-                {% if vm.pollutant.identifier == 'uvindex' %}
-                    {% set bfsUrl = bfs_uv_station_url(station.stationCode) %}
-                    <div class="at-src">
-                        UV vom <a href="https://www.bfs.de/DE/themen/opt/uv/uv-index/" target="_blank" rel="noopener">Bundesamt für Strahlenschutz</a>{% if bfsUrl %} · <a href="{{ bfsUrl }}" target="_blank" rel="noopener">Tagesverlauf&nbsp;↗</a>{% endif %}
-                    </div>
-                {% endif %}
-            {% endfor %}
-        {% else %}
-            <p style="opacity:.85; padding:14px 0;">Für diese Station liegen gerade keine aktuellen Messwerte vor.</p>
-        {% endfor %}
-    </div>
-
-    {% if station.latitude and station.longitude %}
-        {% set mapStations = [{ lat: station.latitude, lon: station.longitude, level: sky, name: 'Messstation ' ~ (station.title ?: station.stationCode)|replace({'Messstation ': ''}), code: station.stationCode }] %}
-        <div class="at-section-label">Standort</div>
-        <div class="at-map" data-at-map data-at-stations="{{ mapStations|json_encode|e('html_attr') }}"></div>
+    {% if verdict.measurements %}
+        <section class="abschnitt">
+            <h2 class="abschnitt__titel">Messwerte</h2>
+            <ul class="liste">
+                {% for messung in verdict.measurements %}{{ b.messwert(messung, true) }}{% endfor %}
+            </ul>
+            {% if verdict.measurements|filter(m => m.pollutant.identifier starts with 'uvindex') %}
+                {% set bfs_url = bfs_uv_station_url(station.stationCode) %}
+                <p class="leise">UV-Index vom <a href="https://www.bfs.de/DE/themen/opt/uv/uv-index/" rel="noopener">Bundesamt für Strahlenschutz</a>{% if bfs_url %}, dort auch der <a href="{{ bfs_url }}" rel="noopener">Tagesverlauf</a>{% endif %}.</p>
+            {% endif %}
+        </section>
     {% endif %}
 
-    <div class="at-actions">
-        {% if station.city %}
-            <a class="at-action" href="{{ path('show_city', { citySlug: station.city.slug }) }}">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M3 21h18M6 21V9l6-4 6 4v12"/></svg>
-                Weitere Messwerte aus {{ station.city.name }}
-            </a>
-        {% endif %}
-        {% if feature('station_history') %}
-            <a class="at-action" href="{{ path('station_history', { stationCode: station.stationCode }) }}">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M3 3v18h18M7 14l4-4 3 3 5-6"/></svg>
-                Frühere Messwerte dieser Station
-            </a>
-        {% endif %}
-    </div>
+    {{ b.kleine_karte('Standort', [{ station: station, level: verdict.level }]) }}
+    <p class="leise stationsangabe">{{ at_station_kind(station) == 'amtlich' ? 'Amtliche Messstation' : 'Bürgersensor von Sensor.Community' }}, Kennung {{ station.stationCode }}{% if station.network %}, Messnetz {{ station.network.name }}{% endif %}</p>
+
+    {% if station.city or feature('station_history') %}
+        <ul class="liste abschnitt">
+            {% if station.city %}
+                <li><a class="zeile" href="{{ path('show_city', { citySlug: station.city.slug }) }}"><span class="zeile__haupt"><b>Weitere Messwerte aus {{ station.city.name }}</b></span>{{ b.symbol('weiter') }}</a></li>
+            {% endif %}
+            {% if feature('station_history') %}
+                <li><a class="zeile" href="{{ path('station_history', { stationCode: station.stationCode }) }}"><span class="zeile__haupt"><b>Frühere Messwerte dieser Station</b></span>{{ b.symbol('weiter') }}</a></li>
+            {% endif %}
+        </ul>
+    {% endif %}
 {% endblock %}
 
-{% block attribution %}
-    Messwerte des <a href="https://www.umweltbundesamt.de/">Umweltbundesamts</a>, ergänzt von
-    <a href="https://sensor.community/">Sensor.Community</a>{% if station.provider == 'ld' %} (Station via Sensor.Community){% endif %}.
-{% endblock %}
+{% block attribution %}{% if hat_co2 %}CO₂-Messwert von der <a href="https://gml.noaa.gov/ccgg/trends/">National Oceanic &amp; Atmospheric Administration</a>.{% else %}{{ parent() }}{% endif %}{% endblock %}

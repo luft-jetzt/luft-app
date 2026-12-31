@@ -1,0 +1,10 @@
+{# Vorgaben für base.html.twig. Per „use" eingebunden, damit sie dort nicht an Ort und Stelle ausgegeben werden. #}
+{% block himmel %}ruhe{% endblock %}
+{% block bereich %}{% endblock %}
+{% block fuss %}
+    <footer class="fuss">
+        <p>{% block attribution %}Messwerte vom <a href="https://www.umweltbundesamt.de/">Umweltbundesamt</a>, ergänzt durch <a href="https://sensor.community/">Sensor.Community</a>.{% endblock %}</p>
+        <div class="fuss__links"><a href="{{ path('impress') }}">Impressum</a><a href="{{ path('privacy') }}">Datenschutz</a></div>
+        <div class="fuss__links"><a href="https://hitze.jetzt">hitze.jetzt</a><a href="https://uvindex.jetzt">uvindex.jetzt</a><a href="https://waldbrand.jetzt">waldbrand.jetzt</a></div>
+    </footer>
+{% endblock %}

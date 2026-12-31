@@ -1,3 +1,9 @@
+{# Seitengerüst: Himmel (Farbe je Stufe) mit Kopf und Bühne, darauf das Blatt, unten die Leiste.
+   Block „himmel": Anzeigestufe 1–5, „karte" oder „ruhe". #}
+{% use 'Atmosphaere/_bloecke.html.twig' %}
+{% import 'Atmosphaere/_bausteine.html.twig' as b %}
+{% set himmel = block('himmel')|trim %}
+{% set bereich = block('bereich')|trim %}
 <!DOCTYPE html>
 <html {{ sonata_seo_html_attributes() }}>
 <head {{ sonata_seo_head_attributes() }}>
@@ -7,7 +13,9 @@
     <meta name="viewport" content="initial-scale=1, width=device-width, viewport-fit=cover">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="theme-color" content="{% block theme_color %}#173a63{% endblock %}">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="{{ at_sky_color(himmel) }}">
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="{{ at_sky_color(himmel, true) }}">
 
     {% block seo_meta %}
     {{ sonata_seo_metadatas() }}
@@ -21,41 +29,37 @@
 
     {{ include('Includes/matomo.html.twig') }}
 </head>
-<body class="at-page at-sky {% block sky_class %}at-idle{% endblock %}">
-    <div class="at-timewash" aria-hidden="true"></div>
-    <div class="at-shell">
-        {% block topbar %}
-        <header class="at-topbar">
-            <a class="at-brand" href="{{ path('display') }}">luft<span>.jetzt</span></a>
-            <div class="at-topbar__actions">
-                <a class="at-iconbtn" href="{{ path('display') }}" aria-label="Ort suchen">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>
-                </a>
+<body class="himmel{% if himmel != 'ruhe' %} himmel--{{ himmel }}{% endif %}">
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <symbol id="i-suche" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
+        <symbol id="i-karte" viewBox="0 0 24 24"><path d="m3.5 6.5 5.5-2 6 2 5.5-2v13l-5.5 2-6-2-5.5 2zM9 4.5v13M15 6.5v13"/></symbol>
+        <symbol id="i-standort" viewBox="0 0 24 24"><path d="M20.5 3.5 3.5 10.7l7.2 2.6 2.6 7.2z"/></symbol>
+        <symbol id="i-weiter" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+        <symbol id="i-zurueck" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+    </svg>
+
+    <header class="kopf{{ himmel == 'karte' ? ' kopf--karte' }}">
+        {% block zurueck %}{% endblock %}
+        <div class="kopf__wechsel">
+            <a class="marke" href="{{ path('frontpage') }}" aria-label="luft.jetzt, zur Startseite"><b>luft</b>.jetzt</a>
+            {% block kopf_kurz %}{% endblock %}
+        </div>
+    </header>
+
+    <main class="ansicht {% block ansicht %}{% endblock %}">
+        {% block content %}
+            <div class="buehne {% block buehne_klasse %}{% endblock %}"><div class="buehne__inhalt">{% block buehne %}{% endblock %}</div></div>
+            <div class="blatt">
+                {% block blatt %}{% endblock %}
+                {{ block('fuss') }}
             </div>
-        </header>
         {% endblock %}
+    </main>
 
-        {% block content %}{% endblock %}
-
-        <footer class="at-foot at-foot--page">
-            <div class="at-foot__panel">
-                {% block attribution %}
-                    Amtliche Messwerte des <a href="https://www.umweltbundesamt.de/">Umweltbundesamts</a>,
-                    ergänzt von <a href="https://sensor.community/">Sensor.Community</a>.
-                {% endblock %}
-                <div class="at-foot__links">
-                    <a href="{{ path('impress') }}">Impressum</a> ·
-                    <a href="{{ path('privacy') }}">Datenschutz</a> ·
-                    {% block foot_nav %}<a href="{{ path('map') }}">Karte</a>{% endblock %}
-                </div>
-                <div class="at-foot__links at-foot__sisters">
-                    <a href="https://hitze.jetzt">hitze.jetzt</a> ·
-                    <a href="https://uvindex.jetzt">uvindex.jetzt</a> ·
-                    <a href="https://waldbrand.jetzt">waldbrand.jetzt</a>
-                </div>
-            </div>
-        </footer>
-    </div>
+    <nav class="leiste" aria-label="Hauptnavigation">
+        <a href="{{ path('frontpage') }}"{% if bereich == 'suche' %} aria-current="page"{% endif %}>{{ b.symbol('suche') }}Suche</a>
+        <a href="{{ path('map') }}"{% if bereich == 'karte' %} aria-current="page" data-karte-ganz{% endif %}>{{ b.symbol('karte') }}Karte</a>
+    </nav>
 
     {% block javascripts %}{{ encore_entry_script_tags('js/atmosphaere') }}{% endblock %}
 </body>

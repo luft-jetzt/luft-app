@@ -3,12 +3,15 @@
 namespace App\Controller;
 
 use App\Air\Geocoding\Geocoder\GeocoderInterface;
-use App\Air\PollutionDataFactory\PollutionDataFactory;
 use App\Air\SeoPage\SeoPage;
+use App\Air\Verdict\AirVerdict;
+use App\Air\Verdict\AirVerdictFactory;
 use App\Breadcrumbs\Breadcrumbs;
 use App\Entity\City;
-use App\Entity\Station;
-use App\Repository\StationRepository;
+use App\Entity\Data;
+use App\Geo\Coordinate\Coordinate;
+use App\Geo\Coordinate\CoordinateInterface;
+use App\Repository\DataRepository;
 use Doctrine\Persistence\ManagerRegistry;
 use Psr\Log\LoggerInterface;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
@@ -17,6 +20,9 @@ use Symfony\Component\Routing\RouterInterface;
 
 class CityController extends AbstractController
 {
+    /** So viele nächstgelegene Stationen stehen auf der Stadtseite mindestens in der Liste. */
+    private const int NEARBY_STATIONS = 6;
+
     public function __construct(
         ManagerRegistry $managerRegistry,
         private readonly GeocoderInterface $geocoder,
@@ -25,7 +31,7 @@ class CityController extends AbstractController
         parent::__construct($managerRegistry);
     }
 
-    public function showAction(#[MapEntity(expr: 'repository.findOneBySlug(citySlug)')] City $city, SeoPage $seoPage, PollutionDataFactory $pollutionDataFactory, Breadcrumbs $breadcrumbs, RouterInterface $router): Response
+    public function showAction(#[MapEntity(expr: 'repository.findOneBySlug(citySlug)')] City $city, SeoPage $seoPage, AirVerdictFactory $verdictFactory, Breadcrumbs $breadcrumbs, RouterInterface $router): Response
     {
         $seoPage
             ->setTitle(sprintf('Luftmesswerte aus %s: Stickstoffdioxid, Feinstaub und Ozon', $city->getName()))
@@ -36,28 +42,37 @@ class CityController extends AbstractController
             ->addItem('Luft', $router->generate('display'))
             ->addItem($city->getName(), $router->generate('show_city', ['citySlug' => $city->getSlug()]));
 
-        $stationList = $this->getStationListForCity($city);
-
-        // Datenlücke: fast keine Station ist per FK mit einer Stadt verknüpft. Fällt die
-        // FK-Abfrage leer aus, den Stadtnamen geocoden und die nächstgelegenen aktiven
-        // Stationen im Umkreis anzeigen (statt „Keine Daten").
-        if (0 === count($stationList)) {
-            $stationList = $this->findNearbyStationsForCity($city);
-        }
-
-        $stationViewModelList = $this->createViewModelListForStationList($pollutionDataFactory, $stationList);
-
         return $this->render('Atmosphaere/city.html.twig', [
             'city' => $city,
-            'stationList' => $stationList,
-            'stationBoxList' => $stationViewModelList,
+            'verdict' => $this->createVerdict($city, $verdictFactory),
         ]);
     }
 
-    /**
-     * @return Station[]
-     */
-    private function findNearbyStationsForCity(City $city): array
+    private function createVerdict(City $city, AirVerdictFactory $verdictFactory): AirVerdict
+    {
+        $dataRepository = $this->managerRegistry->getRepository(Data::class);
+        \assert($dataRepository instanceof DataRepository);
+
+        $stationList = $this->getStationListForCity($city);
+
+        $verdict = $verdictFactory->createForStations(array_map($dataRepository->findCurrentDataForStation(...), $stationList));
+
+        if ($verdict->level > 0) {
+            return $verdict;
+        }
+
+        // Datenlücke: Fast keine Station ist per FK mit einer Stadt verknüpft. Dann den Stadtnamen
+        // geocoden und wie auf der Ergebnisseite die Stationen im Umkreis nehmen.
+        $coord = $this->findCoordForCity($city);
+
+        if (!$coord) {
+            return $verdict;
+        }
+
+        return $verdictFactory->createForCoord($coord, $dataRepository->findCurrentDataAroundCoord($coord, self::NEARBY_STATIONS));
+    }
+
+    private function findCoordForCity(City $city): ?CoordinateInterface
     {
         try {
             $results = $this->geocoder->query(sprintf('%s, Deutschland', $city->getName()));
@@ -67,20 +82,17 @@ class CityController extends AbstractController
                 'exception' => $exception->getMessage(),
             ]);
 
-            return [];
+            return null;
         }
 
         foreach ($results as $result) {
             $value = $result['value'] ?? [];
 
             if (isset($value['latitude'], $value['longitude'])) {
-                $repository = $this->managerRegistry->getRepository(Station::class);
-                \assert($repository instanceof StationRepository);
-
-                return $repository->findActiveStationsNearCoord((float) $value['latitude'], (float) $value['longitude']);
+                return new Coordinate((float) $value['latitude'], (float) $value['longitude']);
             }
         }
 
-        return [];
+        return null;
     }
 }

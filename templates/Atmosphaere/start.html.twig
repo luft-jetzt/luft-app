@@ -1,43 +1,34 @@
 {% extends 'Atmosphaere/base.html.twig' %}
+{% import 'Atmosphaere/_bausteine.html.twig' as b %}
 
-{% block sky_class %}at-idle{% endblock %}
-{% block theme_color %}#1c2145{% endblock %}
+{% block bereich %}suche{% endblock %}
+{% block ansicht %}ansicht--suche{% endblock %}
 
 {% block structured_data %}
-    {# json_encode escapt Slashes (\/) — dadurch kann kein </script> in den Inhalt gelangen. #}
-    <script type="application/ld+json">{{ {
+    {{ b.json_ld({
         '@context': 'https://schema.org',
         '@type': 'WebSite',
         'name': 'luft.jetzt',
         'url': url('frontpage'),
-    }|json_encode|raw }}</script>
+    }) }}
 {% endblock %}
 
-{% block topbar %}
-    <header class="at-topbar"><a class="at-brand" href="{{ path('display') }}">luft<span>.jetzt</span></a></header>
-{% endblock %}
+{% block buehne %}<h1 class="frage">Wie ist die Luft gerade bei dir?</h1>{% endblock %}
 
-{% block content %}
-    <div class="at-start__big" style="margin-top:52px;">Wie ist die Luft<br>gerade bei&nbsp;dir?</div>
+{% block blatt %}
+    {{ include('Atmosphaere/_suche.html.twig') }}
 
-    <div class="at-searchbox" style="margin-top:22px;">
-        <div class="at-search at-glass">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" opacity=".8"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>
-            <input type="search" data-at-search autocomplete="off" placeholder="Ort, Postleitzahl oder Station"
-                   aria-label="Ort, Postleitzahl oder Station suchen">
-        </div>
-        <div class="at-results" data-at-results hidden></div>
+    <div class="nur-ruhe" data-suche-ruhe>
+        <button class="knopf" type="button" data-standort>{{ b.symbol('standort') }}<span data-standort-text>Meinen Standort verwenden</span></button>
+        <p class="meldung" role="status" data-standort-fehler hidden></p>
+        {% if cities|default([]) %}
+            <nav class="staedte" aria-label="Häufig gesucht">
+                {% for city in cities %}<a href="{{ path('show_city', { citySlug: city.slug }) }}">{{ city.name }}</a>{% endfor %}
+            </nav>
+        {% endif %}
+        {% if showSilvesterLink|default(false) %}
+            {# Nur vom 31. Dezember bis Ende Januar, siehe SilvesterCalendar::isRunning(). #}
+            <a class="hinweislink" href="{{ path('silvester') }}">So viel Feinstaub bringt die Silvesternacht</a>
+        {% endif %}
     </div>
-
-    <button type="button" class="at-cta" data-at-geolocate style="margin-top:12px;">
-        <span aria-hidden="true">📍</span>&nbsp; Meinen Standort verwenden
-    </button>
-    <a class="at-cta at-cta--ghost" href="{{ path('map') }}" style="display:block; margin-top:10px; text-decoration:none;">
-        <span aria-hidden="true">🗺️</span>&nbsp; Zur Deutschland-Karte
-    </a>
-    <p class="at-geo-error" data-at-geo-error hidden></p>
-    {% if showSilvesterLink|default(false) %}
-        {# Nur vom 31. Dezember bis Ende Januar, siehe SilvesterCalendar::isRunning(). #}
-        <a class="at-start__link" href="{{ path('silvester') }}">So viel Feinstaub bringt die Silvesternacht</a>
-    {% endif %}
 {% endblock %}
