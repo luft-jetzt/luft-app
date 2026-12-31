@@ -74,7 +74,19 @@ REST API under `/api` with Swagger docs at `/api/doc` and OpenAPI JSON at `/api/
 
 ### Frontend
 
-Webpack Encore with two JS entry points (`app.js`, `datatables.js`) and SCSS. Uses Bootstrap 5, Leaflet for maps, Chart.js, Typeahead/Bloodhound for search, and Handlebars templates.
+Webpack Encore. All public pages use one page scaffold, without Bootstrap or jQuery:
+
+- `templates/Atmosphaere/base.html.twig` ("Himmel" in the colour of the current level, "Blatt" with the content),
+  reusable parts in `_bausteine.html.twig`, text pages extend `text.html.twig`.
+- `assets/scss/atmosphaere.scss`: all colours are custom properties, light and dark. The sky colours are repeated in
+  `AtmosphaereTwigExtension::SKY_COLOR` for `theme-color`; a test keeps both in sync.
+- `assets/js/atmosphaere.js` with modules for search, location, maps (Leaflet, loaded on demand) and time.
+
+The verdict shown on HTML pages comes from `src/Air/Verdict/` (`AirVerdictFactory` documents the rules: no CO2,
+25 km radius, one value per pollutant). The API below `/api` keeps using `PollutionDataFactory`.
+
+Only `Station/history.html.twig` (behind a feature flag) still uses `layout.html.twig` with the `app` entries
+(Bootstrap 5, Chart.js).
 
 ## Infrastructure
 
