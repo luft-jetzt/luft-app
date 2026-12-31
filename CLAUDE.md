@@ -23,6 +23,8 @@ vendor/bin/phpunit --testsuite="Project Test Suite"   # Unit tests (excludes Con
 vendor/bin/phpunit --testsuite="Integration"           # Integration tests (Controller/)
 vendor/bin/phpunit tests/Air/SomeTest.php              # Run a single test file
 vendor/bin/phpunit --filter testMethodName              # Run a single test method
+# PostgisPersisterTest needs PostgreSQL (temporary tables only) and is skipped without this variable, also in CI:
+TEST_POSTGRES_URL=pdo-pgsql://docker@127.0.0.1:25432/gis vendor/bin/phpunit tests/Air/DataPersister
 ```
 
 ### Static Analysis
@@ -47,7 +49,9 @@ The core domain logic lives in `src/Air/` with these key subsystems:
 - **Provider/** — Data source providers implement `ProviderInterface`, auto-registered via `ProviderCompilerPass`
 - **AirQuality/** — Pollution levels (`PollutionLevelInterface`) and level colors (`LevelColorsInterface`) are auto-registered via their respective compiler passes
 - **DataRetriever/** — `ChainedDataRetriever` chains multiple `DataRetrieverInterface` implementations (PostGIS, Adhoc)
-- **DataPersister/** — `PersisterInterface` with `PostgisPersister` for writing data
+- **DataPersister/** — `PersisterInterface` with `PostgisPersister` for writing data. Imports may resend overlapping periods:
+  a value already stored for station, pollutant and time is kept, new ones are added. This works with or without the unique index
+  `unique_station_pollutant_datetime` (whether production has it is unconfirmed)
 - **PollutionDataFactory/** — Factory pattern creating pollution data ViewModels
 - **Analysis/** — Specialized analyses (Fireworks/New Year PM10, EU limit thresholds, Corona-era air quality)
 - **Geocoding/** — Nominatim-based location lookup with Redis caching
