@@ -1,0 +1,29 @@
+{
+    "year": 2025,
+    "hours": [
+        {"hour":-12,"stations":353,"median":10,"p90":22,"max":327,"maxStation":"Tübingen Mühlstraße"},
+        {"hour":-11,"stations":352,"median":10,"p90":20,"max":311,"maxStation":"Tübingen Mühlstraße"},
+        {"hour":-10,"stations":353,"median":9,"p90":19,"max":204,"maxStation":"Tübingen Mühlstraße"},
+        {"hour":-9,"stations":353,"median":9,"p90":19,"max":132,"maxStation":"Tübingen Mühlstraße"},
+        {"hour":-8,"stations":354,"median":10,"p90":22,"max":265,"maxStation":"Tübingen Mühlstraße"},
+        {"hour":-7,"stations":354,"median":11,"p90":27,"max":139,"maxStation":"Tübingen Mühlstraße"},
+        {"hour":-6,"stations":354,"median":13,"p90":33,"max":79,"maxStation":"Ludwigsburg Schlossstraße"},
+        {"hour":-5,"stations":353,"median":14,"p90":35,"max":128,"maxStation":"Augsburg/LfU"},
+        {"hour":-4,"stations":354,"median":14,"p90":34,"max":175,"maxStation":"Lindau (Bodensee)/Friedrichshafener Straße"},
+        {"hour":-3,"stations":354,"median":15,"p90":37,"max":163,"maxStation":"Frankfurt (Oder), Leipziger Str."},
+        {"hour":-2,"stations":353,"median":15,"p90":40,"max":92,"maxStation":"Berlin Frankfurter Allee"},
+        {"hour":-1,"stations":354,"median":15,"p90":40,"max":162,"maxStation":"Berlin Mariendorfer Damm 148"},
+        {"hour":0,"stations":345,"median":71,"p90":267,"max":1458,"maxStation":"München/Landshuter Allee"},
+        {"hour":1,"stations":353,"median":27,"p90":104,"max":721,"maxStation":"Neuwied-Hermannstraße"},
+        {"hour":2,"stations":353,"median":17,"p90":60,"max":432,"maxStation":"München/Johanneskirchen"},
+        {"hour":3,"stations":353,"median":14,"p90":42,"max":339,"maxStation":"Neuwied-Hermannstraße"},
+        {"hour":4,"stations":353,"median":14,"p90":41,"max":252,"maxStation":"Neuwied-Hermannstraße"},
+        {"hour":5,"stations":353,"median":14,"p90":37,"max":141,"maxStation":"Freiburg"},
+        {"hour":6,"stations":353,"median":14,"p90":37,"max":152,"maxStation":"Berlin Silbersteinstraße 5"},
+        {"hour":7,"stations":353,"median":13,"p90":36,"max":113,"maxStation":"Freiburg"},
+        {"hour":8,"stations":352,"median":13,"p90":34,"max":95,"maxStation":"Reutlingen Lederstraße-Ost"},
+        {"hour":9,"stations":353,"median":12,"p90":29,"max":82,"maxStation":"Friedrichshafen"},
+        {"hour":10,"stations":353,"median":11,"p90":24,"max":64,"maxStation":"Stuttgart Hauptstätter Straße"},
+        {"hour":11,"stations":351,"median":10,"p90":21,"max":172,"maxStation":"Ludwigsburg Schlossstraße"}
+    ]
+}

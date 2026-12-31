@@ -38,8 +38,8 @@ class SitemapEventSubscriber implements EventSubscriberInterface
     public function registerStaticUrls(UrlContainerInterface $urlContainer): void
     {
         // Die Schadstoffseiten werden bereits über registerPollutantUrls() in der
-        // Section „pollutant" registriert — hier nur Startseite und Grenzwerte.
-        $routeNames = ['frontpage', 'limits', 'map'];
+        // Section „pollutant" registriert — hier nur die übrigen festen Seiten.
+        $routeNames = ['frontpage', 'limits', 'map', 'silvester'];
 
         foreach ($routeNames as $routeName) {
             $url = $this->urlGenerator->generate($routeName, [], UrlGeneratorInterface::ABSOLUTE_URL);

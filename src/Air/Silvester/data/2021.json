@@ -1,0 +1,29 @@
+{
+    "year": 2021,
+    "hours": [
+        {"hour":-12,"stations":356,"median":5,"p90":10,"max":25,"maxStation":"Westerland"},
+        {"hour":-11,"stations":356,"median":5,"p90":10,"max":24,"maxStation":"Westerland"},
+        {"hour":-10,"stations":357,"median":6,"p90":11,"max":24,"maxStation":"Kassel Fünffensterstraße"},
+        {"hour":-9,"stations":357,"median":6,"p90":12,"max":100,"maxStation":"Raunheim"},
+        {"hour":-8,"stations":357,"median":6,"p90":13,"max":30,"maxStation":"München/Landshuter Allee"},
+        {"hour":-7,"stations":357,"median":7,"p90":14,"max":43,"maxStation":"Burghausen/Marktler Straße"},
+        {"hour":-6,"stations":356,"median":8,"p90":17,"max":61,"maxStation":"Kelheim/Regensburger Straße"},
+        {"hour":-5,"stations":357,"median":9,"p90":17,"max":53,"maxStation":"Lindau (Bodensee)/Friedrichshafener Straße"},
+        {"hour":-4,"stations":357,"median":9,"p90":17,"max":297,"maxStation":"Hildesheim Verkehr"},
+        {"hour":-3,"stations":356,"median":9,"p90":17,"max":67,"maxStation":"München/Landshuter Allee"},
+        {"hour":-2,"stations":356,"median":10,"p90":19,"max":46,"maxStation":"Schweinfurt/Obertor"},
+        {"hour":-1,"stations":357,"median":11,"p90":19,"max":43,"maxStation":"Schweinfurt/Obertor"},
+        {"hour":0,"stations":358,"median":23,"p90":62,"max":191,"maxStation":"Berlin Schildhornstraße"},
+        {"hour":1,"stations":359,"median":17,"p90":35,"max":117,"maxStation":"Konstanz"},
+        {"hour":2,"stations":359,"median":14,"p90":29,"max":122,"maxStation":"Konstanz"},
+        {"hour":3,"stations":359,"median":13,"p90":26,"max":130,"maxStation":"Lindau (Bodensee)/Friedrichshafener Straße"},
+        {"hour":4,"stations":359,"median":13,"p90":25,"max":57,"maxStation":"Lindau (Bodensee)/Friedrichshafener Straße"},
+        {"hour":5,"stations":359,"median":13,"p90":26,"max":61,"maxStation":"Südoldenburg"},
+        {"hour":6,"stations":358,"median":13,"p90":23,"max":60,"maxStation":"Südoldenburg"},
+        {"hour":7,"stations":358,"median":13,"p90":24,"max":70,"maxStation":"Oldenburg Heiligengeistwall"},
+        {"hour":8,"stations":359,"median":12,"p90":25,"max":101,"maxStation":"Wernigerode/Bahnhof"},
+        {"hour":9,"stations":358,"median":13,"p90":25,"max":64,"maxStation":"Bremerhaven-Cherbourger Straße"},
+        {"hour":10,"stations":358,"median":12,"p90":26,"max":65,"maxStation":"Bremerhaven-Cherbourger Straße"},
+        {"hour":11,"stations":360,"median":12,"p90":27,"max":57,"maxStation":"Hamburg Habichtstraße"}
+    ]
+}

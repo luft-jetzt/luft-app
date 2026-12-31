@@ -1,0 +1,94 @@
+{% extends 'Atmosphaere/base.html.twig' %}
+
+{% block sky_class %}sv-page{% endblock %}
+{% block theme_color %}#0e1430{% endblock %}
+
+{% set night = page.night %}
+{% set firstHour = night.hour(0) %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <noscript><style>.sv-chart { display: none; }</style></noscript>
+{% endblock %}
+
+{% block structured_data %}
+    {# json_encode escapt Slashes (\/) — dadurch kann kein </script> in den Inhalt gelangen. #}
+    <script type="application/ld+json">{{ {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        'itemListElement': [
+            { '@type': 'ListItem', 'position': 1, 'name': 'luft.jetzt', 'item': url('frontpage') },
+            { '@type': 'ListItem', 'position': 2, 'name': 'Feinstaub an Silvester', 'item': url('silvester') },
+        ],
+    }|json_encode|raw }}</script>
+{% endblock %}
+
+{% block topbar %}
+    <header class="sv-top">
+        <a class="at-brand" href="{{ path('display') }}">luft<span>.jetzt</span></a>
+        <a class="sv-top__link" href="{{ path('display') }}">Ort suchen</a>
+    </header>
+{% endblock %}
+
+{% block content %}
+    <main class="sv">
+        <h1 class="sv-title">Feinstaub an Silvester {{ night.label }}</h1>
+        <p class="sv-statement">{{ page.statement }}</p>
+        {% if page.notice %}<p class="sv-notice">{{ page.notice }}</p>{% endif %}
+
+        <div class="sv-chart" data-silvester-chart="{{ page.chartData|json_encode }}"></div>
+
+        <div class="sv-text">
+            {% if firstHour.usable %}
+                <p>
+                    Zwischen 0 und 1 Uhr maß jede zehnte Station mehr als {{ firstHour.percentile90|number_format(0, ',', '.') }}&nbsp;µg/m³.
+                    Der höchste Wert lag bei {{ firstHour.maximum|number_format(0, ',', '.') }}&nbsp;µg/m³{% if firstHour.maximumStation %} an der Station {{ firstHour.maximumStation }}{% endif %}.
+                </p>
+            {% endif %}
+            {% if page.salesBanNight and page.salesBanNight.hour(0).usable %}
+                <p>
+                    Zum Jahreswechsel {{ page.salesBanNight.label }} durfte kein Feuerwerk verkauft werden.
+                    Damals waren es in der ersten Stunde {{ page.salesBanNight.hour(0).median|number_format(0, ',', '.') }}&nbsp;µg/m³.
+                </p>
+            {% endif %}
+            <p class="sv-method">
+                Die Kurve zeigt den Median von rund {{ page.stationCount }} amtlichen Stationen: Eine Hälfte maß mehr, die andere weniger.
+                Jeder Punkt ist das Mittel einer vollen Stunde (PM10). Quelle: <a href="https://www.umweltbundesamt.de/daten/luft/luftdaten">Umweltbundesamt</a>.
+            </p>
+        </div>
+
+        {# Ohne JavaScript bleibt die Tabelle offen; sonst klappt das kleine Skript sie noch vor dem Zeichnen zu. #}
+        <details class="sv-details" open>
+            <summary>Alle Werte als Tabelle</summary>
+            <div class="sv-tablewrap">
+                <table class="sv-table">
+                    <caption>Median der Stationen in µg/m³ je Stunde und Jahreswechsel</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Uhr</th>
+                            {% for column in [night]|merge(page.comparisonNights) %}
+                                <th scope="col">{{ column.label|slice(2) }}</th>
+                            {% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for hour in night.hours %}
+                            <tr{% if hour.hour == 0 %} class="sv-table__midnight"{% endif %}>
+                                <th scope="row">{{ hour.startHour }}–{{ hour.endHour }}</th>
+                                {% for column in [night]|merge(page.comparisonNights) %}
+                                    {% set cell = column.hour(hour.hour) %}
+                                    <td>{% if cell.usable %}{{ cell.median|number_format(0, ',', '.') }}{% else %}<span aria-label="kein Wert">–</span>{% endif %}</td>
+                                {% endfor %}
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </details>
+        <script>document.querySelector('.sv-details').open = false;</script>
+    </main>
+{% endblock %}
+
+{% block attribution %}
+    Messwerte des <a href="https://www.umweltbundesamt.de/">Umweltbundesamts</a>.
+{% endblock %}

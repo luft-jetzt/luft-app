@@ -1,0 +1,29 @@
+{
+    "year": 2024,
+    "hours": [
+        {"hour":-12,"stations":357,"median":11,"p90":22,"max":137,"maxStation":"Tübingen Mühlstraße"},
+        {"hour":-11,"stations":357,"median":11,"p90":23,"max":111,"maxStation":"Tübingen Mühlstraße"},
+        {"hour":-10,"stations":357,"median":11,"p90":23,"max":105,"maxStation":"Tübingen Mühlstraße"},
+        {"hour":-9,"stations":357,"median":11,"p90":24,"max":135,"maxStation":"Tübingen Mühlstraße"},
+        {"hour":-8,"stations":357,"median":12,"p90":25,"max":53,"maxStation":"Tübingen Mühlstraße"},
+        {"hour":-7,"stations":357,"median":13,"p90":27,"max":68,"maxStation":"Leipzig Lützner Str."},
+        {"hour":-6,"stations":357,"median":14,"p90":34,"max":152,"maxStation":"Augsburg/Bourges-Platz"},
+        {"hour":-5,"stations":356,"median":15,"p90":38,"max":612,"maxStation":"Augsburg/LfU"},
+        {"hour":-4,"stations":355,"median":15,"p90":42,"max":288,"maxStation":"Augsburg/LfU"},
+        {"hour":-3,"stations":356,"median":14,"p90":40,"max":291,"maxStation":"München/Landshuter Allee"},
+        {"hour":-2,"stations":354,"median":15,"p90":44,"max":290,"maxStation":"München/Landshuter Allee"},
+        {"hour":-1,"stations":355,"median":16,"p90":49,"max":344,"maxStation":"Augsburg/LfU"},
+        {"hour":0,"stations":346,"median":70.5,"p90":290,"max":2248,"maxStation":"Nürnberg/Von-der-Tann-Straße"},
+        {"hour":1,"stations":356,"median":31,"p90":150,"max":1078,"maxStation":"Augsburg/Bourges-Platz"},
+        {"hour":2,"stations":356,"median":20,"p90":93,"max":557,"maxStation":"München/Johanneskirchen"},
+        {"hour":3,"stations":356,"median":17,"p90":65,"max":516,"maxStation":"München/Lothstraße"},
+        {"hour":4,"stations":356,"median":16,"p90":55,"max":530,"maxStation":"München/Johanneskirchen"},
+        {"hour":5,"stations":356,"median":15,"p90":51,"max":539,"maxStation":"München/Johanneskirchen"},
+        {"hour":6,"stations":355,"median":13,"p90":46,"max":534,"maxStation":"München/Johanneskirchen"},
+        {"hour":7,"stations":354,"median":11,"p90":40,"max":375,"maxStation":"München/Johanneskirchen"},
+        {"hour":8,"stations":356,"median":10,"p90":38,"max":251,"maxStation":"München/Johanneskirchen"},
+        {"hour":9,"stations":355,"median":10,"p90":34,"max":210,"maxStation":"Augsburg/Bourges-Platz"},
+        {"hour":10,"stations":354,"median":9,"p90":29,"max":144,"maxStation":"Tübingen Mühlstraße"},
+        {"hour":11,"stations":354,"median":8,"p90":27,"max":136,"maxStation":"Tübingen Mühlstraße"}
+    ]
+}

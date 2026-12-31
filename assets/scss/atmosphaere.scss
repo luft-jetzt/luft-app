@@ -180,6 +180,8 @@ html { background: #1c2145; }
   border: none; width: 100%; cursor: pointer;
   &--ghost { background: transparent; color: #fff; border: 1px solid rgba(255, 255, 255, 0.4); font-weight: 500; }
 }
+// Textlink unter den Knöpfen (Silvester)
+.at-start__link { align-self: center; margin-top: 12px; padding: 12px; color: #fff; font-size: 15px; text-align: center; text-underline-offset: 3px; }
 // Fehlerseiten (404/500): erklärender Satz unter der Überschrift
 .at-error__text { margin: 14px 0 0; font-size: 14px; line-height: 1.5; opacity: 0.9; }
 .at-start__hint { margin-top: auto; padding-top: 40px; font-size: 11.5px; opacity: 0.78; text-align: center; }
@@ -353,3 +355,6 @@ h1.at-hero__idx { margin: 0; font-weight: 400; }
 .at-time-dusk  .at-timewash { background: linear-gradient(180deg, rgba(60,48,80,0.28), rgba(228,140,80,0.20)); }
 .at-time-night .at-timewash { background: linear-gradient(180deg, rgba(6,10,30,0.62), rgba(14,20,46,0.5)); }
 @media (prefers-reduced-motion: reduce) { .at-timewash { transition: none; } }
+
+// ---------- Silvester (/silvester) ------------------------------------------
+@import "silvester";

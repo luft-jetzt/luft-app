@@ -8,6 +8,15 @@ map:
     options:
         expose: true
 
+# Gleicher Grund wie bei /karte: muss vor /{citySlug} geladen werden.
+silvester:
+    path: /silvester
+    methods: [GET]
+    defaults:
+        _controller: App\Controller\SilvesterController::indexAction
+    options:
+        expose: true
+
 station:
     path: /{stationCode}
     defaults:

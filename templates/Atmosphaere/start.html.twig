@@ -36,4 +36,8 @@
         <span aria-hidden="true">🗺️</span>&nbsp; Zur Deutschland-Karte
     </a>
     <p class="at-geo-error" data-at-geo-error hidden></p>
+    {% if showSilvesterLink|default(false) %}
+        {# Nur vom 31. Dezember bis Ende Januar, siehe SilvesterCalendar::isRunning(). #}
+        <a class="at-start__link" href="{{ path('silvester') }}">So viel Feinstaub bringt die Silvesternacht</a>
+    {% endif %}
 {% endblock %}
