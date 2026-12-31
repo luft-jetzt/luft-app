@@ -95,7 +95,7 @@ level 5; uvindex.jetzt depends on it, so do not change it.
 
 `/{stationCode}/history` (`src/Air/History/`, `HistoryChart.js`) shows earlier values: the highest per hour and
 pollutant, at most 31 days, `from`/`until` as German calendar days. The page is always reachable; the flag
-`station_history` only controls the link on the station page and is off.
+`station_history` only controls the link on the station page and is on.
 
 The old Bootstrap layout is gone. Its npm packages (`bootstrap`, `chart.js`, `datatables.net-bs5`, `font-awesome`,
 `leaflet-extra-markers`, `maplibre-gl` etc.) are still listed in `package.json` but no longer imported.

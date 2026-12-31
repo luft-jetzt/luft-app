@@ -1,4 +1,4 @@
 flagception:
     features:
         station_history:
-            default: false
+            default: true
