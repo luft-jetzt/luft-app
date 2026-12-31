@@ -23,6 +23,8 @@ vendor/bin/phpunit --testsuite="Project Test Suite"   # Unit tests (excludes Con
 vendor/bin/phpunit --testsuite="Integration"           # Integration tests (Controller/)
 vendor/bin/phpunit tests/Air/SomeTest.php              # Run a single test file
 vendor/bin/phpunit --filter testMethodName              # Run a single test method
+# PostgisPersisterTest needs PostgreSQL (temporary tables only) and is skipped without this variable, also in CI:
+TEST_POSTGRES_URL=pdo-pgsql://docker@127.0.0.1:25432/gis vendor/bin/phpunit tests/Air/DataPersister
 ```
 
 ### Static Analysis
@@ -47,8 +49,11 @@ The core domain logic lives in `src/Air/` with these key subsystems:
 - **Provider/** — Data source providers implement `ProviderInterface`, auto-registered via `ProviderCompilerPass`
 - **AirQuality/** — Pollution levels (`PollutionLevelInterface`) and level colors (`LevelColorsInterface`) are auto-registered via their respective compiler passes
 - **DataRetriever/** — `ChainedDataRetriever` chains multiple `DataRetrieverInterface` implementations (PostGIS, Adhoc)
-- **DataPersister/** — `PersisterInterface` with `PostgisPersister` for writing data
-- **PollutionDataFactory/** — Factory pattern creating pollution data ViewModels
+- **DataPersister/** — `PersisterInterface` with `PostgisPersister` for writing data. Imports may resend overlapping periods:
+  a value already stored for station, pollutant and time is kept, new ones are added. This works with or without the unique index
+  `unique_station_pollutant_datetime` (whether production has it is unconfirmed)
+- **PollutionDataFactory/** — Factory pattern creating pollution data ViewModels (API only)
+- **History/** — Earlier values of a station for `/{stationCode}/history`
 - **Analysis/** — Specialized analyses (Fireworks/New Year PM10, EU limit thresholds, Corona-era air quality)
 - **Geocoding/** — Nominatim-based location lookup with Redis caching
 
@@ -82,12 +87,18 @@ Webpack Encore. All public pages use one page scaffold, without Bootstrap or jQu
   `AtmosphaereTwigExtension::SKY_COLOR` for `theme-color`; a test keeps both in sync.
 - `assets/js/atmosphaere.js` with modules for search, location, maps (Leaflet, loaded on demand) and time.
 
-The verdict shown on HTML pages comes from `src/Air/Verdict/` (`AirVerdictFactory` documents the rules: no CO2, UV index or temperature,
-25 km radius, one value per pollutant). The API below `/api` keeps using `PollutionDataFactory` and ends at level 5;
-`HighestLimit` adds the sixth LQI level ("sehr schlecht") for display only, on the map in `StationMap.js`.
+The verdict shown on HTML pages and on the map comes from `src/Air/Verdict/` (`AirVerdictFactory` documents the rules: no CO2, UV index or temperature,
+25 km radius, one value per pollutant). `HighestLimit` adds the sixth LQI level ("sehr schlecht"). `MapStationFactory` asks
+`AirVerdictFactory::createForStation()` for level and decisive pollutant, so `/api/map/stations.geojson` (only used by our own map)
+matches the station pages. The rest of the API below `/api` keeps using `PollutionDataFactory` and `LevelCalculator` and ends at
+level 5; uvindex.jetzt depends on it, so do not change it.
 
-Only `Station/history.html.twig` (behind a feature flag) still uses `layout.html.twig` with the `app` entries
-(Bootstrap 5, Chart.js).
+`/{stationCode}/history` (`src/Air/History/`, `HistoryChart.js`) shows earlier values: the highest per hour and
+pollutant, at most 31 days, `from`/`until` as German calendar days. The page is always reachable; the flag
+`station_history` only controls the link on the station page and is on.
+
+The old Bootstrap layout is gone. Its npm packages (`bootstrap`, `chart.js`, `datatables.net-bs5`, `font-awesome`,
+`leaflet-extra-markers`, `maplibre-gl` etc.) are still listed in `package.json` but no longer imported.
 
 ## Infrastructure
 

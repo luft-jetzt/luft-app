@@ -2,17 +2,20 @@
 
 namespace App\Controller;
 
-use App\Air\PollutionDataFactory\HistoryDataFactoryInterface;
+use App\Air\History\HistoryPeriod;
+use App\Air\History\StationHistoryFactory;
 use App\Air\SeoPage\SeoPageInterface;
 use App\Air\Verdict\AirVerdictFactory;
 use App\Breadcrumbs\Breadcrumbs;
+use App\Entity\Data;
 use App\Entity\Station;
 use App\Repository\DataRepository;
-use Carbon\Carbon;
 use Flagception\Bundle\FlagceptionBundle\Annotations\Feature;
+use Psr\Clock\ClockInterface;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Routing\RouterInterface;
 
 class StationController extends AbstractController
@@ -49,29 +52,11 @@ class StationController extends AbstractController
     /**
      * @Feature("station_history")
      */
-    public function historyAction(#[MapEntity(expr: 'repository.findOneByStationCode(stationCode)')] Station $station, Request $request, SeoPageInterface $seoPage, HistoryDataFactoryInterface $historyDataFactory): Response
+    public function historyAction(#[MapEntity(expr: 'repository.findOneByStationCode(stationCode)')] Station $station, Request $request, SeoPageInterface $seoPage, StationHistoryFactory $historyFactory, DataRepository $dataRepository, ClockInterface $clock, RouterInterface $router): Response
     {
-        if ($untilDateTimeParam = $request->query->get('until')) {
-            try {
-                $untilDateTime = Carbon::parse($untilDateTimeParam)->endOfDay();
-            } catch (\Exception) {
-                $untilDateTime = Carbon::now()->endOfHour();
-            }
-        } else {
-            $untilDateTime = Carbon::now()->endOfHour();
-        }
-
-        if ($fromDateTimeParam = $request->query->get('from')) {
-            try {
-                $fromDateTime = Carbon::parse($fromDateTimeParam)->startOfDay();
-            } catch (\Exception) {
-                $fromDateTime = Carbon::now()->startOfHour();
-                $fromDateTime->sub(new \DateInterval('P3D'));
-            }
-        } else {
-            $fromDateTime = Carbon::now()->startOfHour();
-            $fromDateTime->sub(new \DateInterval('P3D'));
-        }
+        // all() statt get(): Listen wie ?from[]=1 sollen wie eine fehlende Angabe wirken, nicht als Fehler enden.
+        $query = $request->query->all();
+        $history = $historyFactory->create($station, HistoryPeriod::fromQuery($query['from'] ?? null, $query['until'] ?? null, $clock->now()));
 
         $stationName = str_replace('Messstation ', '', $station->getTitle() ?: $station->getStationCode());
 
@@ -87,29 +72,26 @@ class StationController extends AbstractController
                 ->setStandardPreviewPhoto();
         }
 
-        $dataLists = $historyDataFactory
-            ->setStation($station)
-            ->createDecoratedPollutantListForInterval($fromDateTime, $untilDateTime);
+        // Der Zeitraum steht in der Adresse; für Suchmaschinen ist es immer dieselbe Seite.
+        $seoPage->setCanonicalLink($router->generate('station_history', ['stationCode' => $station->getStationCode()], UrlGeneratorInterface::ABSOLUTE_URL));
 
-        krsort($dataLists);
-
-        return $this->render('Station/history.html.twig', [
+        return $this->render('Atmosphaere/history.html.twig', [
             'station' => $station,
-            'dataLists' => $dataLists,
-            'fromDateTime' => $fromDateTime,
-            'untilDateTime' => $untilDateTime,
-            'pollutantIdList' => $this->findPollutantsFromList($dataLists),
+            'history' => $history,
+            'today' => $clock->now()->setTimezone($history->period->from->getTimezone()),
+            'lastMeasuredAt' => $history->isEmpty() ? $this->findLastMeasuredAt($station, $dataRepository, $clock->now()->setTimezone($history->period->from->getTimezone())) : null,
         ]);
     }
 
-    protected function findPollutantsFromList(array $dataLists): array
+    /**
+     * Zeitpunkt der jüngsten Messung in deutscher Zeit, damit eine leere Seite zu vorhandenen Werten führen kann.
+     * Werte mit einem Zeitpunkt in der Zukunft zählen nicht: Der Zeitraum endet jetzt, der Link führte wieder ins Leere.
+     */
+    private function findLastMeasuredAt(Station $station, DataRepository $dataRepository, \DateTimeImmutable $now): ?\DateTimeImmutable
     {
-        $pollutantIdList = [];
+        $timestamps = array_map(static fn (Data $data): int => $data->getDateTime()->getTimestamp(), $dataRepository->findCurrentDataForStation($station));
+        $timestamps = array_filter($timestamps, static fn (int $timestamp): bool => $timestamp <= $now->getTimestamp());
 
-        foreach ($dataLists as $dataList) {
-            $pollutantIdList = [...$pollutantIdList, ...array_keys($dataList)];
-        }
-
-        return array_unique($pollutantIdList);
+        return $timestamps ? $now->setTimestamp(max($timestamps)) : null;
     }
 }

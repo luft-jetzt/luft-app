@@ -57,6 +57,18 @@ class AtmosphaereTwigExtension extends AbstractExtension
         'uvindex_max' => 'UV-Index, Tageshöchstwert',
     ];
 
+    /** Namen für schmale Tabellenspalten, sofern die Kurzform des Schadstoffs nicht passt. */
+    private const array POLLUTANT_COLUMN = [
+        'pm25' => 'PM<sub>2,5</sub>',
+        'uvindex' => 'UV',
+        'uvindex_max' => 'UV max.',
+        'temperature' => 'Temp.',
+    ];
+
+    private const array WEEKDAY = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
+
+    private const array MONTH = [1 => 'Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
+
     public function __construct(private readonly ?ClockInterface $clock = null)
     {
     }
@@ -71,6 +83,10 @@ class AtmosphaereTwigExtension extends AbstractExtension
             new TwigFunction('at_subtitle', $this->subtitle(...)),
             new TwigFunction('at_reason', $this->reason(...)),
             new TwigFunction('at_pollutant_name', $this->pollutantName(...)),
+            new TwigFunction('at_pollutant_column', $this->pollutantColumn(...), ['is_safe' => ['html']]),
+            new TwigFunction('at_weekday', $this->weekday(...)),
+            new TwigFunction('at_date', $this->date(...)),
+            new TwigFunction('at_date_range', $this->dateRange(...)),
             new TwigFunction('at_time_ago', $this->timeAgo(...)),
             new TwigFunction('at_station_name', StationLabel::name(...)),
             new TwigFunction('at_station_kind', StationLabel::kind(...)),
@@ -117,6 +133,35 @@ class AtmosphaereTwigExtension extends AbstractExtension
     public function pollutantName(PollutantInterface $pollutant): string
     {
         return self::POLLUTANT_NAME[$pollutant->getIdentifier()] ?? $pollutant->getName();
+    }
+
+    /** Spaltentitel als HTML, z. B. „PM<sub>10</sub>". Kommt fest aus dem Code, nie aus Messdaten. */
+    public function pollutantColumn(PollutantInterface $pollutant): string
+    {
+        return self::POLLUTANT_COLUMN[$pollutant->getIdentifier()] ?? $pollutant->getShortNameHtml();
+    }
+
+    // Datumsangaben in der Zeitzone des übergebenen Zeitpunkts
+
+    public function weekday(\DateTimeInterface $date): string
+    {
+        return self::WEEKDAY[(int) $date->format('w')];
+    }
+
+    /** „3. Januar 2027", ohne Jahr „3. Januar". */
+    public function date(\DateTimeInterface $date, bool $withYear = true): string
+    {
+        return sprintf('%d. %s%s', $date->format('j'), self::MONTH[(int) $date->format('n')], $withYear ? $date->format(' Y') : '');
+    }
+
+    /** „31. Dezember 2026", „29. bis 31. Dezember 2026", „30. Dezember 2026 bis 2. Januar 2027". */
+    public function dateRange(\DateTimeInterface $first, \DateTimeInterface $last): string
+    {
+        return match (true) {
+            $first->format('Y-m-d') === $last->format('Y-m-d') => $this->date($last),
+            $first->format('Y-m') === $last->format('Y-m') => sprintf('%d. bis %s', $first->format('j'), $this->date($last)),
+            default => sprintf('%s bis %s', $this->date($first, $first->format('Y') !== $last->format('Y')), $this->date($last)),
+        };
     }
 
     /** Relative Zeitangabe wie timeAgo() in assets/js/modules/TimeAgo.js. */

@@ -5,7 +5,9 @@ namespace App\Tests\Air\PollutantList;
 use App\Air\Pollutant\CO;
 use App\Air\Pollutant\NO2;
 use App\Air\Pollutant\O3;
+use App\Air\Pollutant\PollutantInterface;
 use App\Air\Pollutant\SO2;
+use App\Air\Pollutant\UVIndexMax;
 use App\Air\PollutantList\PollutantList;
 use PHPUnit\Framework\TestCase;
 
@@ -59,5 +61,12 @@ class PollutantListTest extends TestCase
         ];
 
         $this->assertEquals($expectedPollutantList, $actualPollutantList);
+    }
+
+    public function testIdsForEveryPollutant(): void
+    {
+        $pollutantList = (new PollutantList())->addPollutant(new CO())->addPollutant(new UVIndexMax());
+
+        $this->assertSame([PollutantInterface::POLLUTANT_CO, PollutantInterface::POLLUTANT_UVINDEXMAX], array_keys($pollutantList->getPollutantListWithIds()));
     }
 }

@@ -2,27 +2,27 @@
 
 namespace App\Air\Map;
 
-use App\Air\AirQuality\Calculator\AirQualityCalculatorInterface;
-use App\Air\AirQuality\LevelCalculator\LevelCalculator;
 use App\Air\Pollutant\AbstractPollutant;
 use App\Air\Pollutant\PollutantInterface;
-use App\Air\PollutantList\PollutantListInterface;
+use App\Air\Pollutant\UVIndexMax;
+use App\Air\Verdict\AirVerdictFactory;
+use App\Air\Verdict\Measurement;
 use App\Entity\Data;
-use App\Twig\Extension\AtmosphaereTwigExtension;
+use App\Entity\Station;
 use Symfony\Component\Routing\Exception\ExceptionInterface as RoutingExceptionInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 /**
  * Baut aus den Rohzeilen der Materialized View current_data
  * ({@see \App\Repository\DataRepository::findCurrentDataForMap()}) die GeoJSON-FeatureCollection
- * für die Deutschland-Übersichtskarte. Pro Station entsteht ein Feature; ohne Schadstoff-Filter
- * bestimmt der Schadstoff mit der höchsten Belastungsstufe Wert und Farbe des Markers.
+ * für die Deutschland-Übersichtskarte. Pro Station entsteht ein Feature. Stufe und bestimmender
+ * Schadstoff kommen aus dem Urteil der Stationsseite ({@see AirVerdictFactory::createForStation()}).
  */
 class MapStationFactory
 {
     /**
      * Auf der Karte verfügbare Schadstoffe: Identifier → Pollutant-IDs in der Datenbank.
-     * UVIndexMax wird wie in der PollutionDataFactory mit UVIndex zusammengeführt.
+     * UVIndexMax teilt sich die Auswahl mit UVIndex.
      * CO2 (Langzeitmessung, in der MV bis zu 14 Tage alt) bleibt bewusst außen vor.
      */
     public const array POLLUTANT_IDS = [
@@ -37,10 +37,8 @@ class MapStationFactory
     ];
 
     public function __construct(
-        protected readonly AirQualityCalculatorInterface $airQualityCalculator,
-        protected readonly PollutantListInterface $pollutantList,
+        protected readonly AirVerdictFactory $airVerdictFactory,
         protected readonly UrlGeneratorInterface $urlGenerator,
-        protected readonly AtmosphaereTwigExtension $atmosphaereTwigExtension,
     )
     {
     }
@@ -76,78 +74,70 @@ class MapStationFactory
 
     protected function createFeature(array $stationRowList): ?array
     {
-        $maxLevel = 0;
-        $maxRow = null;
-        $maxIdentifier = null;
+        $measurement = $this->findDecisiveMeasurement($stationRowList);
 
-        foreach ($stationRowList as $row) {
-            $pollutantIdentifier = $this->resolvePollutantIdentifier((int) $row['pollutant']);
-
-            if (!$pollutantIdentifier) {
-                continue;
-            }
-
-            $level = $this->calculateLevel($pollutantIdentifier, (float) $row['value']);
-
-            if (!$maxRow || $level > $maxLevel) {
-                $maxLevel = $level;
-                $maxRow = $row;
-                $maxIdentifier = $pollutantIdentifier;
-            }
-        }
-
-        if (!$maxRow) {
+        if (!$measurement) {
             return null;
         }
 
-        /** @var PollutantInterface $pollutant */
-        $pollutant = $this->pollutantList->getPollutants()[$maxIdentifier];
-        $stationCode = $maxRow['stationCode'];
+        $pollutant = $measurement->pollutant;
+        $stationRow = $stationRowList[0];
+        $stationCode = $stationRow['stationCode'];
 
         return [
             'type' => 'Feature',
             'geometry' => [
                 'type' => 'Point',
                 'coordinates' => [
-                    round((float) $maxRow['longitude'], 5),
-                    round((float) $maxRow['latitude'], 5),
+                    round((float) $stationRow['longitude'], 5),
+                    round((float) $stationRow['latitude'], 5),
                 ],
             ],
             'properties' => [
                 'c' => $stationCode,
-                'n' => $maxRow['title'] ?: $stationCode,
+                'n' => $stationRow['title'] ?: $stationCode,
                 'u' => $this->generateStationUrl($stationCode),
-                'l' => $this->atmosphaereTwigExtension->skyLevel($maxLevel),
-                'v' => $this->roundValue((float) $maxRow['value'], $pollutant),
+                'l' => $this->airVerdictFactory->levelOnItsOwn($measurement),
+                'v' => $this->roundValue($measurement->value, $pollutant),
                 'un' => $pollutant->getUnitPlain(),
-                'p' => $pollutant instanceof AbstractPollutant ? $pollutant->getShortName() : $pollutant->getIdentifier(),
-                't' => $maxRow['dateTime']->getTimestamp(),
-                'pr' => $this->resolveProvider($stationCode, $maxRow['provider']),
+                'p' => $this->resolvePollutantName($pollutant),
+                't' => $measurement->measuredAt->getTimestamp(),
+                'pr' => $this->resolveProvider($stationCode, $stationRow['provider']),
             ],
         ];
     }
 
-    protected function resolvePollutantIdentifier(int $pollutantId): ?string
+    /** Der Wert, der das Urteil der Station bestimmt; bei gleicher Stufe der auf ihrer Seite zuerst genannte. */
+    protected function findDecisiveMeasurement(array $stationRowList): ?Measurement
     {
-        // UVIndexMax wird als UVIndex behandelt, vgl. PollutionDataFactory::getPollutantViewModelList()
-        if (PollutantInterface::POLLUTANT_UVINDEXMAX === $pollutantId) {
-            $pollutantId = PollutantInterface::POLLUTANT_UVINDEX;
-        }
+        $station = (new Station((float) $stationRowList[0]['latitude'], (float) $stationRowList[0]['longitude']))
+            ->setStationCode($stationRowList[0]['stationCode']);
+        $pollutantIdList = array_merge(...array_values(self::POLLUTANT_IDS));
+        $dataList = [];
 
-        foreach (self::POLLUTANT_IDS as $identifier => $idList) {
-            if (in_array($pollutantId, $idList, true)) {
-                return $identifier;
+        foreach ($stationRowList as $row) {
+            if (in_array((int) $row['pollutant'], $pollutantIdList, true)) {
+                $dataList[] = (new Data())
+                    ->setStation($station)
+                    ->setPollutant((int) $row['pollutant'])
+                    ->setValue((float) $row['value'])
+                    ->setDateTime($row['dateTime']);
             }
         }
 
-        return null;
+        $measurementList = $this->airVerdictFactory->createForStation($station, $dataList)->measurements;
+        usort($measurementList, static fn (Measurement $a, Measurement $b): int => $b->severity <=> $a->severity);
+
+        return $measurementList[0] ?? null;
     }
 
-    protected function calculateLevel(string $pollutantIdentifier, float $value): int
+    protected function resolvePollutantName(PollutantInterface $pollutant): string
     {
-        $pollutionLevel = $this->airQualityCalculator->getPollutionLevels()[$pollutantIdentifier];
-
-        return LevelCalculator::calculate($pollutionLevel, (new Data())->setValue($value));
+        return match (true) {
+            $pollutant instanceof UVIndexMax => 'UVIndex',
+            $pollutant instanceof AbstractPollutant => $pollutant->getShortName(),
+            default => $pollutant->getIdentifier(),
+        };
     }
 
     protected function roundValue(float $value, PollutantInterface $pollutant): float|int

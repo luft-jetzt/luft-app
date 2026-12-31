@@ -1,0 +1,55 @@
+// Frühere Messwerte einer Station: Zeitraum, je Schadstoff ein Diagramm, Stundenwerte je Tag.
+
+// ---------- Kopf und Zeitraum ----------
+.verlauf__ort { display: block; margin-bottom: 8px; overflow-wrap: anywhere; }
+.verlauf__titel { display: block; }
+
+.zeitraum { display: grid; grid-template-columns: repeat(auto-fit, minmax(148px, 1fr)); gap: 12px; }
+.zeitraum__feld { min-width: 0; }
+.zeitraum__feld input {
+  display: block; width: 100%; min-width: 0; height: 56px; margin-top: 4px; padding: 0 14px;
+  border: 0; border-radius: 16px; background: var(--mulde); font-size: var(--text);
+  -webkit-appearance: none; appearance: none;
+}
+.zeitraum__feld input:focus-visible { outline: 2px solid var(--schrift); }
+.zeitraum__knopf { grid-column: 1 / -1; margin-top: 0; }
+.zeitraum__hinweis { margin-top: 12px; }
+
+// ---------- Diagramm ----------
+// Platz für zwei Zeilen, damit das Diagramm beim Ablesen nicht springt.
+.verlauf__ablesung { min-height: 2.8em; font-variant-numeric: tabular-nums; }
+.verlauf__bild {
+  height: 170px; scroll-margin-top: 80px;
+  cursor: crosshair; touch-action: pan-y; user-select: none; -webkit-user-select: none; outline: none;
+}
+.verlauf__bild:focus-visible { outline: 2px solid var(--schrift); outline-offset: 4px; border-radius: 4px; }
+.verlauf__bild svg { display: block; overflow: visible; }
+.verlauf__bild text { font: 400 13px/1 var(--schriftart); fill: var(--schrift-leise); font-variant-numeric: tabular-nums; paint-order: stroke; stroke: var(--blatt); stroke-width: 4px; stroke-linejoin: round; }
+.verlauf__gitter, .verlauf__zeiger { fill: none; stroke: var(--linie); stroke-width: 1px; shape-rendering: crispEdges; }
+.verlauf__zeiger { stroke: var(--schrift-leise); }
+.verlauf__linie { fill: none; stroke: var(--schrift); stroke-width: 2px; stroke-linejoin: round; stroke-linecap: round; }
+.verlauf__punkt { fill: var(--schrift); }
+.verlauf__punkt--gewaehlt { stroke: var(--blatt); stroke-width: 2px; }
+
+@media (forced-colors: active) {
+  .verlauf__linie { stroke: Highlight; }
+  .verlauf__gitter, .verlauf__zeiger { stroke: CanvasText; }
+  .verlauf__bild text { fill: CanvasText; stroke: Canvas; }
+}
+
+// ---------- Stundenwerte ----------
+.stundenwerte__legende { margin: 16px 0 8px; }
+.stundenwerte:first-of-type { margin-top: 12px; }
+.stundenwerte { border-top: 1px solid var(--linie); }
+.stundenwerte summary { padding: 13px 0; font-weight: 600; cursor: pointer; }
+// Mehr Schadstoffe, als nebeneinander passen: seitlich wischen, die Uhrzeit bleibt stehen.
+.stundenwerte__rahmen { position: relative; overflow-x: auto; margin-bottom: 16px; }
+.stundenwerte__rahmen:focus-visible { outline-offset: -3px; }
+.stundenwerte table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: var(--klein); font-variant-numeric: tabular-nums; }
+.stundenwerte th, .stundenwerte td { padding: 8px 0 8px 6px; border-top: 1px solid var(--linie); text-align: right; white-space: nowrap; }
+.stundenwerte th { font-weight: 400; color: var(--schrift-leise); }
+.stundenwerte thead th { border-top: 0; font-weight: 600; vertical-align: top; }
+.stundenwerte th:first-child { position: sticky; left: 0; z-index: 1; padding-left: 0; padding-right: 4px; background: var(--blatt); text-align: left; }
+.stundenwerte small { display: block; font-size: 13px; font-weight: 400; }
+.stundenwerte sub { line-height: 0; }
+.stundenwerte .tupfer { display: inline-block; width: 8px; height: 8px; margin-right: 5px; vertical-align: 1px; }

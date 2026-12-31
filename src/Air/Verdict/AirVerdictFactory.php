@@ -12,8 +12,8 @@ use App\Twig\Extension\AtmosphaereTwigExtension;
 use Psr\Clock\ClockInterface;
 
 /**
- * Bildet das Urteil für die HTML-Seiten. Die API nutzt weiter die unveränderte Schadstoffliste
- * der {@see \App\Air\PollutionDataFactory\PollutionDataFactory}.
+ * Bildet das Urteil für die HTML-Seiten und die Übersichtskarte. Die übrige API nutzt weiter die
+ * unveränderte Schadstoffliste der {@see \App\Air\PollutionDataFactory\PollutionDataFactory}.
  *
  * Regeln:
  * - CO2 zählt nie: Es ist eine Langzeitmessung vom Mauna Loa und sagt nichts über die Luft vor Ort.
@@ -35,9 +35,6 @@ class AirVerdictFactory
     public const int OUTDATED_AFTER_SECONDS = 86400;
 
     private const string CO2 = 'co2';
-
-    /** Werte ohne Stufe: Sie stehen in der Liste, zählen aber nicht zum Urteil. */
-    private const array UNRATED = [self::CO2, 'uvindex', 'uvindex_max', 'temperature'];
 
     /** Der aktuelle UV-Index und sein Tageshöchstwert teilen sich eine Zeile. */
     private const array SHARED_ROW = ['uvindex_max' => 'uvindex'];
@@ -118,6 +115,18 @@ class AirVerdictFactory
     }
 
     /**
+     * Anzeigestufe eines einzeln betrachteten Werts: UV-Index und Temperatur zählen nicht zum Urteil,
+     * haben auf der Karte aber ihre eigene Skala. Bei Schadstoffen dieselbe wie {@see Measurement::$level}.
+     */
+    public function levelOnItsOwn(Measurement $measurement): int
+    {
+        return $measurement->outdated ? 0 : $this->atmosphaereTwigExtension->skyLevel(DisplayLevel::onOwnScale(
+            $this->airQualityCalculator->getPollutionLevels()[$measurement->pollutant->getIdentifier()],
+            (new Data())->setValue($measurement->value),
+        ));
+    }
+
+    /**
      * @param list<Data> $dataList
      *
      * @return list<Measurement>
@@ -139,7 +148,7 @@ class AirVerdictFactory
             $data = $viewModel->getData();
             $identifier = $viewModel->getPollutant()->getIdentifier();
             $outdated = self::CO2 !== $identifier && $data->getDateTime()->getTimestamp() < $outdatedBefore;
-            $level = $outdated || in_array($identifier, self::UNRATED, true) ? 0 : $this->calculateLevel($viewModel);
+            $level = $outdated ? 0 : DisplayLevel::calculate($this->airQualityCalculator->getPollutionLevels()[$identifier], $data);
 
             $measurements[] = new Measurement(
                 $viewModel->getPollutant(),
@@ -154,13 +163,6 @@ class AirVerdictFactory
         }
 
         return $measurements;
-    }
-
-    private function calculateLevel(PollutantViewModel $viewModel): int
-    {
-        $pollutionLevel = $this->airQualityCalculator->getPollutionLevels()[$viewModel->getPollutant()->getIdentifier()];
-
-        return HighestLimit::isExceeded($pollutionLevel, $viewModel->getData()->getValue()) ? HighestLimit::LEVEL : $viewModel->getPollutionLevel();
     }
 
     /**

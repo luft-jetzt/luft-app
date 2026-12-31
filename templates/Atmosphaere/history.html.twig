@@ -1,0 +1,110 @@
+{% extends 'Atmosphaere/base.html.twig' %}
+{% import 'Atmosphaere/_bausteine.html.twig' as b %}
+
+{% set name = at_station_name(station)|replace({'Messstation ': ''}) %}
+{% set period = history.period %}
+{% set identifiers = history.series|map(series => series.pollutant.identifier) %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <noscript><style>.verlauf__bild { display: none; }</style></noscript>
+{% endblock %}
+
+{% block structured_data %}
+    {% set eintraege = [{ '@type': 'ListItem', 'position': 1, 'name': 'luft.jetzt', 'item': url('frontpage') }] %}
+    {% if station.city %}
+        {% set eintraege = eintraege|merge([{ '@type': 'ListItem', 'position': 2, 'name': station.city.name, 'item': url('show_city', { citySlug: station.city.slug }) }]) %}
+    {% endif %}
+    {% set eintraege = eintraege|merge([
+        { '@type': 'ListItem', 'position': eintraege|length + 1, 'name': 'Messstation ' ~ name, 'item': url('station', { stationCode: station.stationCode }) },
+        { '@type': 'ListItem', 'position': eintraege|length + 2, 'name': 'Frühere Messwerte', 'item': url('station_history', { stationCode: station.stationCode }) },
+    ]) %}
+    {{ b.json_ld({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': eintraege }) }}
+{% endblock %}
+
+{% block zurueck %}{{ include('Atmosphaere/_zurueck.html.twig', { ziel: path('station', { stationCode: station.stationCode }), immer_ziel: true, name: 'Zurück zur Station' }) }}{% endblock %}
+{% block buehne_klasse %}buehne--text{% endblock %}
+
+{% block buehne %}
+    <h1><span class="buehne__ort verlauf__ort">{{ name }}<span class="nur-vorlesen">: </span></span><span class="titel verlauf__titel">Frühere Messwerte</span></h1>
+    <p class="buehne__satz buehne__satz--unter">{{ at_date_range(period.from, period.lastDay) }}</p>
+{% endblock %}
+
+{% block blatt %}
+    <form class="zeitraum" action="{{ path('station_history', { stationCode: station.stationCode }) }}" method="get">
+        <label class="zeitraum__feld"><span class="leise">Von</span><input type="date" name="from" value="{{ period.from|date('Y-m-d', false) }}" max="{{ today|date('Y-m-d', false) }}" required></label>
+        <label class="zeitraum__feld"><span class="leise">Bis</span><input type="date" name="until" value="{{ period.lastDay|date('Y-m-d', false) }}" max="{{ today|date('Y-m-d', false) }}" required></label>
+        <button class="knopf zeitraum__knopf">Anzeigen</button>
+    </form>
+    {% if period.shortened %}
+        <p class="leise zeitraum__hinweis">Es werden höchstens {{ constant('App\\Air\\History\\HistoryPeriod::MAX_DAYS') }} Tage auf einmal gezeigt.</p>
+    {% endif %}
+
+    {% if history.empty %}
+        <section class="abschnitt">
+            <h2 class="abschnitt__titel">Keine Messwerte in diesem Zeitraum</h2>
+            {% if lastMeasuredAt %}
+                <p>Zuletzt hat diese Station am {{ at_date(lastMeasuredAt) }} gemessen.</p>
+                <a class="hinweislink" href="{{ path('station_history', { stationCode: station.stationCode, until: lastMeasuredAt|date('Y-m-d', false) }) }}">Diese Messwerte anzeigen</a>
+            {% else %}
+                <p>Von dieser Station liegen uns noch keine Messwerte vor.</p>
+            {% endif %}
+        </section>
+    {% endif %}
+
+    {% for series in history.series %}
+        {% set pollutant = series.pollutant %}
+        {% set maximum = series.maximum %}
+        <section class="abschnitt verlauf">
+            <h2 class="abschnitt__titel" id="verlauf-{{ pollutant.identifier }}">{{ at_pollutant_name(pollutant) }}</h2>
+            <p class="leise verlauf__ablesung">Höchster Wert: {{ maximum.value|number_format(pollutant.decimals, ',', '.') }}{% if pollutant.unitPlain %} {{ pollutant.unitPlain }}{% endif %}, {{ at_weekday(maximum.hour)|slice(0, 2) }}, {{ maximum.hour|date('j.n., G', false) }} Uhr</p>
+            <div class="verlauf__bild" aria-labelledby="verlauf-{{ pollutant.identifier }}" data-verlauf="{{ {
+                from: period.from|date('U'),
+                until: period.until|date('U'),
+                days: period.midnights|map(day => [day|date('U'), at_weekday(day)|slice(0, 2), day|date('j.n.', false)]),
+                points: series.points,
+                unit: pollutant.unitPlain,
+                decimals: pollutant.decimals,
+            }|json_encode }}"></div>
+        </section>
+    {% endfor %}
+
+    {% if not history.empty %}
+        <section class="abschnitt">
+            <h2 class="abschnitt__titel">Alle Werte</h2>
+            <p class="leise">Je Stunde steht hier der höchste gemessene Wert.{% if history.rated %} Der Punkt zeigt die Stufe.{% endif %}{% if 'uvindex' in identifiers or 'uvindex_max' in identifiers %} UV-Index vom <a href="https://www.bfs.de/DE/themen/opt/uv/uv-index/" rel="noopener">Bundesamt für Strahlenschutz</a>.{% endif %}</p>
+            {% if history.rated %}<div class="stundenwerte__legende">{{ b.skala() }}</div>{% endif %}
+            {% for rows in history.days %}
+                {% set tag = rows|first.hour %}
+                <details class="stundenwerte"{% if loop.first %} open{% endif %}>
+                    <summary>{{ at_weekday(tag) }}, {{ at_date(tag, false) }}</summary>
+                    <div class="stundenwerte__rahmen" tabindex="0" role="region" aria-label="Messwerte vom {{ at_date(tag) }}">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th scope="col">Uhr</th>
+                                    {% for series in history.series %}
+                                        <th scope="col">{{ at_pollutant_column(series.pollutant) }}<small>{{ series.pollutant.unitPlain }}</small></th>
+                                    {% endfor %}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {%- for row in rows -%}
+                                    <tr>
+                                        <th scope="row">{{ row.hour|date('G', false) }}{% if row.season %}<small>{{ row.season }}</small>{% endif %}</th>
+                                        {%- for series in history.series -%}
+                                            {%- set value = row.values[series.pollutant.identifier]|default(null) -%}
+                                            <td>{% if value %}{% if value.level %}<span class="tupfer stufe-{{ value.level }}"></span><span class="nur-vorlesen">{{ at_verdict(value.level) }}, </span>{% endif %}{{ value.value|number_format(series.pollutant.decimals, ',', '.') }}{% else %}<span class="nur-vorlesen">kein Wert</span><span aria-hidden="true">–</span>{% endif %}</td>
+                                        {%- endfor -%}
+                                    </tr>
+                                {%- endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </details>
+            {% endfor %}
+        </section>
+    {% endif %}
+{% endblock %}
+
+{% block attribution %}{% if 'co2' in identifiers %}CO₂-Messwerte von der <a href="https://gml.noaa.gov/ccgg/trends/">National Oceanic &amp; Atmospheric Administration</a>.{% else %}{{ parent() }}{% endif %}{% endblock %}

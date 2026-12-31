@@ -22,7 +22,7 @@ final class HighestLimit
     }
 
     /** Der oberste Grenzwert, null bei Skalen ohne sechste Stufe. */
-    public static function of(PollutionLevelInterface $pollutionLevel): ?float
+    private static function of(PollutionLevelInterface $pollutionLevel): ?float
     {
         $limits = $pollutionLevel->getLevels();
 

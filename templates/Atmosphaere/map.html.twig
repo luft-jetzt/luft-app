@@ -17,7 +17,7 @@
 
 {% block content %}
     <div class="buehne buehne--karte">
-        <div class="karte karte--gross"><div class="karte__flaeche" data-karte="{{ path('api_map_stations') }}" data-hoechste-grenzen="{{ highestLimits|json_encode }}"></div></div>
+        <div class="karte karte--gross"><div class="karte__flaeche" data-karte="{{ path('api_map_stations') }}"></div></div>
         <div class="karte__fuss">
             <p class="karte__quelle">© <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a></p>
             <button class="zumir" type="button" data-karte-standort>{{ b.symbol('standort') }}<span>Zu mir</span></button>
