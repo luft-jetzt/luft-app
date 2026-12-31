@@ -39,10 +39,12 @@
   --rand: 24px;
   --leiste: 60px;
   --kopf: 60px;
+  --buehne: max(57vh, 330px); /* Mindesthöhe der Bühne, Maß für die große Schrift */
   --sicher-oben: env(safe-area-inset-top, 0px);
   --sicher-unten: env(safe-area-inset-bottom, 0px);
   --weich: cubic-bezier(.22, .8, .24, 1);
 }
+@supports (height: 1svh) { :root { --buehne: max(57svh, 330px); } }
 
 .himmel        { --himmel: #a9d3f2; --himmel-schrift: #0b2438; }
 .himmel--1     { --himmel: var(--stufe-1); --himmel-schrift: var(--stufe-1-schrift); }
@@ -125,9 +127,11 @@ button { border: 0; background: none; padding: 0; cursor: pointer; }
 
 // ---------- Bühne: Ort, Urteil, Satz --------------------------------------
 .buehne {
+  /* Mindesthöhe statt Höhe: In niedrigen Fenstern wächst die Bühne, statt den Ort unter den Kopf zu schieben. */
   position: sticky; top: 0;
-  height: 57vh; height: 57svh; min-height: 330px;
-  container-type: size;
+  display: flex; flex-direction: column; justify-content: flex-end;
+  min-height: var(--buehne);
+  container-type: inline-size;
   color: var(--himmel-schrift);
   overflow: hidden;
 }
@@ -137,27 +141,28 @@ button { border: 0; background: none; padding: 0; cursor: pointer; }
   background: linear-gradient(to bottom, transparent 25%, var(--aufhellung));
 }
 .buehne__inhalt {
-  position: absolute; inset: auto 0 0;
-  padding: 0 var(--rand) 44px;
+  position: relative;
+  padding: calc(var(--kopf) + var(--sicher-oben) + 12px) var(--rand) 44px;
 }
 .buehne__ort { font-size: var(--gross); font-weight: 600; line-height: 1.2; }
 .urteil {
   display: block;
   margin: .06em 0 .13em -.045em;
   font-weight: 700; line-height: .88; letter-spacing: -.035em;
-  font-size: min(24cqi, 34cqh); margin-bottom: .22em; /* Unterlänge */
+  font-size: min(24cqi, calc(var(--buehne) * .34)); margin-bottom: .22em; /* Unterlänge */
 }
-.urteil--2 { font-size: min(40cqi, 36cqh); margin-block: -.03em .08em; }
-.urteil--3 { font-size: min(28.5cqi, 34cqh); }
-.urteil--4 { font-size: min(20cqi, 34cqh); margin-bottom: .16em; }
-.urteil--5 { font-size: min(20cqi, 20cqh); margin-bottom: .16em; }
+.urteil--2 { font-size: min(40cqi, calc(var(--buehne) * .36)); margin-block: -.03em .08em; }
+.urteil--3 { font-size: min(28.5cqi, calc(var(--buehne) * .34)); }
+.urteil--4 { font-size: min(20cqi, calc(var(--buehne) * .34)); margin-bottom: .16em; }
+.urteil--5 { font-size: min(20cqi, calc(var(--buehne) * .20)); margin-bottom: .16em; }
 .buehne__satz--unter { margin-top: 20px; }
 .buehne__satz { max-width: 30ch; font-size: var(--text); text-wrap: balance; }
-.frage--ort { display: block; margin: .12em 0 .3em -.04em; }
 .frage {
-  font-size: min(13.4cqi, 19cqh); font-weight: 700; line-height: 1; letter-spacing: -.035em;
+  font-size: min(13.4cqi, calc(var(--buehne) * .19)); font-weight: 700; line-height: 1; letter-spacing: -.035em;
   margin-left: -.04em; text-wrap: balance;
 }
+/* Bis zu vier Zeilen, dazu Ort und Satz */
+.frage--ort { display: block; margin: .12em 0 .3em -.04em; font-size: min(13.4cqi, calc(var(--buehne) * .13)); }
 
 // ---------- Blatt ---------------------------------------------------------
 .blatt {
@@ -321,7 +326,7 @@ a.zeile:active { opacity: .5; }
   .ist-gerollt .kopf__kurz { opacity: 1; transform: none; }
 
   /* Beim Suchen fährt das Blatt nach oben, Platz für Treffer und Tastatur */
-  .ansicht--suche .buehne { transition: height .4s var(--weich), min-height .4s var(--weich); }
+  .ansicht--suche .buehne { height: var(--buehne); transition: height .4s var(--weich), min-height .4s var(--weich); }
   .ansicht--suche .frage { transition: opacity .2s; }
   .sucht .ansicht--suche .buehne { height: calc(var(--kopf) + var(--sicher-oben) + 20px); min-height: 0; }
   .sucht .ansicht--suche .frage { opacity: 0; }
@@ -339,22 +344,26 @@ a.zeile:active { opacity: .5; }
 
 // ---------- Breit: Himmel links, Blatt als ruhige Seite rechts ------------
 @media (min-width: 900px) {
-  :root { --rand: clamp(40px, 4.4vw, 72px); --seite: clamp(400px, 37vw, 600px); --kopf: 88px; --leiste: 88px; --gross: 1.5rem; }
+  :root { --rand: clamp(40px, 4.4vw, 72px); --seite: clamp(400px, 37vw, 600px); --kopf: 88px; --leiste: 88px; --gross: 1.5rem; --buehne: 100vh; }
+  @supports (height: 1dvh) { :root { --buehne: 100dvh; } }
   html { scroll-padding-bottom: 12px; }
   .kopf { right: var(--seite); }
   .marke, .kopf__kurz { font-size: var(--gross); }
   .ansicht { display: grid; grid-template-columns: minmax(0, 1fr) var(--seite); }
-  .buehne, .buehne--karte { height: 100vh; height: 100dvh; }
+  .buehne { align-self: start; }
+  .buehne--karte { height: 100vh; height: 100dvh; }
   .buehne__inhalt { padding-bottom: 64px; }
   .buehne__satz { font-size: var(--gross); line-height: 1.35; max-width: 34ch; }
-  .urteil { margin-top: .04em; font-size: min(23.5cqi, 42cqh); }
-  .urteil--2 { font-size: min(40cqi, 42cqh); margin-block: -.04em .09em; }
-  .urteil--3 { font-size: min(27.5cqi, 42cqh); }
-  .urteil--4 { font-size: min(19.5cqi, 42cqh); }
-  .urteil--5 { font-size: min(19.5cqi, 25cqh); }
-  .frage { font-size: min(12.5cqi, 19cqh); }
+  .urteil { margin-top: .04em; font-size: min(23.5cqi, calc(var(--buehne) * .42)); }
+  .urteil--2 { font-size: min(40cqi, calc(var(--buehne) * .42)); margin-block: -.04em .09em; }
+  .urteil--3 { font-size: min(27.5cqi, calc(var(--buehne) * .42)); }
+  .urteil--4 { font-size: min(19.5cqi, calc(var(--buehne) * .42)); }
+  .urteil--5 { font-size: min(19.5cqi, calc(var(--buehne) * .25)); }
+  .frage { font-size: min(12.5cqi, calc(var(--buehne) * .19)); }
+  .frage--ort { font-size: min(12.5cqi, calc(var(--buehne) * .13)); }
   /* Frage und Suchfeld auf einer Achse, gelesen von links nach rechts */
-  .ansicht--suche .buehne__inhalt { inset: 0; display: flex; align-items: center; padding-bottom: 0; }
+  .ansicht--suche .buehne { justify-content: center; }
+  .ansicht--suche .buehne__inhalt { padding-block: var(--kopf); }
   .ansicht--suche .suche { margin-top: max(0px, 50vh - var(--leiste) - 106px); }
   .blatt, .blatt--karte {
     margin: 0; min-height: 100vh; min-height: 100dvh; border-radius: 0;
@@ -379,8 +388,8 @@ a.zeile:active { opacity: .5; }
 
 // ---------- Textseiten: Titel im Himmel, Lesetext auf dem Blatt -----------
 .titel { font-size: min(11.5cqi, 3.5rem); font-weight: 700; line-height: 1.02; letter-spacing: -.03em; margin-left: -.03em; hyphens: auto; text-wrap: balance; }
-.buehne--text { height: auto; min-height: 0; container-type: inline-size; }
-.buehne--text .buehne__inhalt { position: relative; padding-top: calc(var(--kopf) + var(--sicher-oben) + 28px); }
+@media (max-width: 899px) { .buehne--text { min-height: 0; } }
+.buehne--text .buehne__inhalt { padding-top: calc(var(--kopf) + var(--sicher-oben) + 28px); }
 .text { overflow-wrap: break-word; }
 .text > * + * { margin-top: 14px; }
 .text > .nur-vorlesen + * { margin-top: 0; }
@@ -403,13 +412,14 @@ a.zeile:active { opacity: .5; }
 #matomo-opt-out input { width: 24px; height: 24px; margin: 10px 10px 10px 0; vertical-align: middle; accent-color: var(--schrift); }
 
 @media (min-width: 900px) {
-  .buehne--text { height: 100vh; height: 100dvh; container-type: size; }
-  .buehne--text .buehne__inhalt { position: absolute; padding-top: 0; }
   .titel { font-size: min(8.4cqi, 6rem); }
 }
 
 /* Handy quer: Bühne darf höher als das Fenster sein */
-@media (max-height: 420px) and (max-width: 899px) { .buehne { position: relative; } }
+@media (max-height: 420px) and (max-width: 899px) {
+  .buehne { position: relative; }
+  .ansicht--suche .buehne { height: auto; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
