@@ -133,7 +133,7 @@
         {{ b.urteil(name, verdict.level, vorsatz) }}
     {% elseif verdict.measurements %}
         {# Nur UV-Index, Temperatur oder veraltete Werte: Die stehen darunter, ergeben aber kein Urteil. #}
-        {{ b.urteil(name, 0, vorsatz, 'Keine aktuellen Schadstoffwerte', verdict.nearest ? 'Die nächste Station mit aktuellen Schadstoffwerten, ' ~ at_station_name(verdict.nearest.station) ~ ', ist ' ~ verdict.nearest.distance|number_format(0, ',', '.') ~ ' km entfernt.' : 'Ohne sie gibt es kein Urteil über die Luft.') }}
+        {{ b.urteil(name, 0, vorsatz, 'Keine aktuellen Luftwerte', verdict.nearest ? 'Die nächste Station mit aktuellen Schadstoffwerten, ' ~ at_station_name(verdict.nearest.station) ~ ', ist ' ~ verdict.nearest.distance|number_format(0, ',', '.') ~ ' km entfernt.' : 'Ohne sie gibt es kein Urteil über die Luft.') }}
     {% elseif not verdict.nearest %}
         {{ b.urteil(name, 0, vorsatz) }}
     {% else %}
