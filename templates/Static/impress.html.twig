@@ -1,41 +1,38 @@
-{% extends 'layout.html.twig' %}
+{% extends 'Atmosphaere/text.html.twig' %}
 
-{% block content %}
-<div class="container">
-    <div class="row">
-        <div class="col-8 offset-2">
-            <h2>
-                Impressum
-            </h2>
+{% block ueberschrift %}Impressum{% endblock %}
 
-            <p>
-                Angaben nach § 5 DDG:
-            </p>
+{% block text %}
+    {# Steht sichtbar schon als Titel im Himmel. #}
+    <h2 class="nur-vorlesen">
+        Impressum
+    </h2>
 
-            <p>
-                Malte Hübner
-                <br />
-                Goethestraße 48
-                <br />
-                21335 Lüneburg
-            </p>
+    <p>
+        Angaben nach § 5 DDG:
+    </p>
 
-            <p>
-                Telefon: 04131 7073376
-                <br/>
-                E-Mail: <a href="mailto:maltehuebner@gmx.org">maltehuebner@gmx.org</a>
-            </p>
+    <p>
+        Malte Hübner
+        <br />
+        Goethestraße 48
+        <br />
+        21335 Lüneburg
+    </p>
 
-            <p>
-                Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV:
-                <br />
-                Malte Hübner, Goethestraße 48, 21335 Lüneburg
-            </p>
+    <p>
+        Telefon: 04131 7073376
+        <br/>
+        E-Mail: <a href="mailto:maltehuebner@gmx.org">maltehuebner@gmx.org</a>
+    </p>
 
-            <p>
-                Fehlermeldungen und Ideen zur Seite sind im <a href="https://www.radverkehrsforum.de/index.php/Board/33-luft-jetzt/">Radverkehrsforum</a> oder als Pull-Request im <a href="https://github.com/calderacc/luft-jetzt">GitHub-Repository</a> am besten aufgehoben.
-            </p>
-        </div>
-    </div>
-</div>
+    <p>
+        Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV:
+        <br />
+        Malte Hübner, Goethestraße 48, 21335 Lüneburg
+    </p>
+
+    <p>
+        Fehlermeldungen und Ideen zur Seite sind im <a href="https://www.radverkehrsforum.de/index.php/Board/33-luft-jetzt/">Radverkehrsforum</a> oder als Pull-Request im <a href="https://github.com/calderacc/luft-jetzt">GitHub-Repository</a> am besten aufgehoben.
+    </p>
 {% endblock %}

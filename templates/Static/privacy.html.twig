@@ -1,121 +1,117 @@
-{% extends 'layout.html.twig' %}
+{% extends 'Atmosphaere/text.html.twig' %}
 
-{% block content %}
-<div class="container">
-    <div class="row">
-        <div class="col-8 offset-2">
-            <h2>
-                Datenschutzerklärung
-            </h2>
+{% block ueberschrift %}Datenschutz{% endblock %}
 
-            <p>
-                Stand: Dezember 2026
-            </p>
+{% block text %}
+    <h2>
+        Datenschutzerklärung
+    </h2>
 
-            <h3>Verantwortlicher</h3>
+    <p>
+        Stand: Dezember 2026
+    </p>
 
-            <p>
-                luft.jetzt ist ein privat betriebenes, kostenloses Angebot ohne Benutzerkonten. Verantwortlich für die Verarbeitung deiner Daten bin ich:
-            </p>
+    <h3>Verantwortlicher</h3>
 
-            <p>
-                Malte Hübner
-                <br />
-                Goethestraße 48
-                <br />
-                21335 Lüneburg
-            </p>
+    <p>
+        luft.jetzt ist ein privat betriebenes, kostenloses Angebot ohne Benutzerkonten. Verantwortlich für die Verarbeitung deiner Daten bin ich:
+    </p>
 
-            <p>
-                Telefon: 04131 7073376
-                <br />
-                E-Mail: <a href="mailto:maltehuebner@gmx.org">maltehuebner@gmx.org</a>
-            </p>
+    <p>
+        Malte Hübner
+        <br />
+        Goethestraße 48
+        <br />
+        21335 Lüneburg
+    </p>
 
-            <h3>Hoster</h3>
+    <p>
+        Telefon: 04131 7073376
+        <br />
+        E-Mail: <a href="mailto:maltehuebner@gmx.org">maltehuebner@gmx.org</a>
+    </p>
 
-            <p>
-                Die Seite läuft auf einem Server der manitu GmbH, Welvertstraße 2, 66606 St. Wendel, Deutschland. Ich verwalte den Server selbst. manitu stellt Technik und Netz bereit und verarbeitet Daten dabei nur in meinem Auftrag. Mit manitu besteht ein Vertrag zur Auftragsverarbeitung (Art. 28 DSGVO).
-            </p>
+    <h3>Hoster</h3>
 
-            <h3>Server-Protokolle</h3>
+    <p>
+        Die Seite läuft auf einem Server der manitu GmbH, Welvertstraße 2, 66606 St. Wendel, Deutschland. Ich verwalte den Server selbst. manitu stellt Technik und Netz bereit und verarbeitet Daten dabei nur in meinem Auftrag. Mit manitu besteht ein Vertrag zur Auftragsverarbeitung (Art. 28 DSGVO).
+    </p>
 
-            {# Die Frist entspricht der Plesk-Logrotation von luft.jetzt: täglich, 7 Archive. Wer die Rotation ändert, muss diesen Text anpassen. #}
-            <p>
-                Bei jedem Abruf speichert der Webserver in einer Protokolldatei: deine IP-Adresse, Datum und Uhrzeit, die aufgerufene Adresse samt ihrer Parameter, die zuvor besuchte Seite (Referrer) und die Kennung deines Browsers (User-Agent). Ich brauche diese Daten, um die Seite stabil zu betreiben, Fehler zu finden und Angriffe abzuwehren. Rechtsgrundlage ist mein berechtigtes Interesse daran (Art. 6 Abs. 1 lit. f DSGVO). Die Protokolle werden nach 7 Tagen gelöscht.
-            </p>
+    <h3>Server-Protokolle</h3>
 
-            <h3>Cookies und Browser-Speicher</h3>
+    {# Die Frist entspricht der Plesk-Logrotation von luft.jetzt: täglich, 7 Archive. Wer die Rotation ändert, muss diesen Text anpassen. #}
+    <p>
+        Bei jedem Abruf speichert der Webserver in einer Protokolldatei: deine IP-Adresse, Datum und Uhrzeit, die aufgerufene Adresse samt ihrer Parameter, die zuvor besuchte Seite (Referrer) und die Kennung deines Browsers (User-Agent). Ich brauche diese Daten, um die Seite stabil zu betreiben, Fehler zu finden und Angriffe abzuwehren. Rechtsgrundlage ist mein berechtigtes Interesse daran (Art. 6 Abs. 1 lit. f DSGVO). Die Protokolle werden nach 7 Tagen gelöscht.
+    </p>
 
-            <p>
-                luft.jetzt setzt keine Cookies und legt nichts im Speicher deines Browsers ab. Die einzige Ausnahme ist dein Widerspruch gegen die Statistik (siehe „Statistik mit Matomo“).
-            </p>
+    <h3>Cookies und Browser-Speicher</h3>
 
-            <h3>Ortssuche</h3>
+    <p>
+        luft.jetzt setzt keine Cookies und legt nichts im Speicher deines Browsers ab. Die einzige Ausnahme ist dein Widerspruch gegen die Statistik (siehe „Statistik mit Matomo“).
+    </p>
 
-            <p>
-                Die Listen der Städte und Messstationen durchsucht dein Browser selbst. Für alle weiteren Orte sendet er deine Eingabe im Suchfeld an meinen Server. Der Server fragt damit den Suchdienst Nominatim der OpenStreetMap Foundation (St John’s Innovation Centre, Cowley Road, Cambridge CB4 0WS, Vereinigtes Königreich) nach passenden Orten. An Nominatim geht dabei nur der Suchtext, nicht deine IP-Adresse. Die Antworten von Nominatim speichert mein Server für 24 Stunden zwischen, ohne Bezug zu dir. Rechtsgrundlage ist mein berechtigtes Interesse, die von dir gewünschte Suche anzubieten (Art. 6 Abs. 1 lit. f DSGVO).
-            </p>
+    <h3>Ortssuche</h3>
 
-            <h3>Standortabfrage</h3>
+    <p>
+        Die Listen der Städte und Messstationen durchsucht dein Browser selbst. Für alle weiteren Orte sendet er deine Eingabe im Suchfeld an meinen Server. Der Server fragt damit den Suchdienst Nominatim der OpenStreetMap Foundation (St John’s Innovation Centre, Cowley Road, Cambridge CB4 0WS, Vereinigtes Königreich) nach passenden Orten. An Nominatim geht dabei nur der Suchtext, nicht deine IP-Adresse. Die Antworten von Nominatim speichert mein Server für 24 Stunden zwischen, ohne Bezug zu dir. Rechtsgrundlage ist mein berechtigtes Interesse, die von dir gewünschte Suche anzubieten (Art. 6 Abs. 1 lit. f DSGVO).
+    </p>
 
-            <p>
-                Die Standortabfrage ist freiwillig. Wenn du auf der Startseite „Meinen Standort verwenden“ wählst, fragt dein Browser dich nach einer Freigabe. Erst danach sendet er deine Koordinaten als Teil der aufgerufenen Adresse an meinen Server. Der Server ermittelt damit die nächstgelegenen Messstationen und fragt bei Nominatim (siehe „Ortssuche“) den Namen des Ortes zu diesen Koordinaten ab, wieder ohne deine IP-Adresse. Die Koordinaten stehen in der Adresszeile, damit auch im Verlauf deines Browsers und in weitergegebenen Links, und sie erscheinen in den Server-Protokollen. Ein Standortprofil lege ich nicht an.
-            </p>
+    <h3>Standortabfrage</h3>
 
-            <p>
-                Auf der Kartenseite wird dein Standort nur in deinem Browser verwendet, um den Kartenausschnitt zu verschieben. Er wird dabei nicht an meinen Server gesendet.
-            </p>
+    <p>
+        Die Standortabfrage ist freiwillig. Wenn du auf der Startseite „Meinen Standort verwenden“ wählst, fragt dein Browser dich nach einer Freigabe. Erst danach sendet er deine Koordinaten als Teil der aufgerufenen Adresse an meinen Server. Der Server ermittelt damit die nächstgelegenen Messstationen und fragt bei Nominatim (siehe „Ortssuche“) den Namen des Ortes zu diesen Koordinaten ab, wieder ohne deine IP-Adresse. Die Koordinaten stehen in der Adresszeile, damit auch im Verlauf deines Browsers und in weitergegebenen Links, und sie erscheinen in den Server-Protokollen. Ein Standortprofil lege ich nicht an.
+    </p>
 
-            <p>
-                Rechtsgrundlage ist mein berechtigtes Interesse, die von dir ausgelöste Funktion zu erbringen (Art. 6 Abs. 1 lit. f DSGVO). Der Zugriff auf den Standort deines Geräts ist für diese ausdrücklich gewünschte Funktion unbedingt erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG). Die Freigabe kannst du in den Einstellungen deines Browsers jederzeit zurücknehmen.
-            </p>
+    <p>
+        Auf der Kartenseite wird dein Standort nur in deinem Browser verwendet, um den Kartenausschnitt zu verschieben. Er wird dabei nicht an meinen Server gesendet.
+    </p>
 
-            <h3>Karten von OpenStreetMap</h3>
+    <p>
+        Rechtsgrundlage ist mein berechtigtes Interesse, die von dir ausgelöste Funktion zu erbringen (Art. 6 Abs. 1 lit. f DSGVO). Der Zugriff auf den Standort deines Geräts ist für diese ausdrücklich gewünschte Funktion unbedingt erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG). Die Freigabe kannst du in den Einstellungen deines Browsers jederzeit zurücknehmen.
+    </p>
 
-            <p>
-                Seiten mit Karte laden die Kartenbilder direkt von den Servern der OpenStreetMap Foundation (St John’s Innovation Centre, Cowley Road, Cambridge CB4 0WS, Vereinigtes Königreich). Dabei erfährt OpenStreetMap deine IP-Adresse, die Kennung deines Browsers, den angezeigten Kartenausschnitt und in der Regel, dass der Abruf von luft.jetzt kommt. Ohne diese Abrufe lässt sich die Karte nicht anzeigen. Rechtsgrundlage ist mein berechtigtes Interesse an einer Kartendarstellung der Messstationen (Art. 6 Abs. 1 lit. f DSGVO). Für das Vereinigte Königreich hat die EU-Kommission ein angemessenes Datenschutzniveau festgestellt (Art. 45 DSGVO). Wie lange OpenStreetMap diese Daten speichert, steht in den <a href="https://osmfoundation.org/wiki/Privacy_Policy" rel="noopener">Datenschutzhinweisen der OpenStreetMap Foundation</a>.
-            </p>
+    <h3>Karten von OpenStreetMap</h3>
 
-            <h3>Programmierschnittstelle (API)</h3>
+    <p>
+        Seiten mit Karte laden die Kartenbilder direkt von den Servern der OpenStreetMap Foundation (St John’s Innovation Centre, Cowley Road, Cambridge CB4 0WS, Vereinigtes Königreich). Dabei erfährt OpenStreetMap deine IP-Adresse, die Kennung deines Browsers, den angezeigten Kartenausschnitt und in der Regel, dass der Abruf von luft.jetzt kommt. Ohne diese Abrufe lässt sich die Karte nicht anzeigen. Rechtsgrundlage ist mein berechtigtes Interesse an einer Kartendarstellung der Messstationen (Art. 6 Abs. 1 lit. f DSGVO). Für das Vereinigte Königreich hat die EU-Kommission ein angemessenes Datenschutzniveau festgestellt (Art. 45 DSGVO). Wie lange OpenStreetMap diese Daten speichert, steht in den <a href="https://osmfoundation.org/wiki/Privacy_Policy" rel="noopener">Datenschutzhinweisen der OpenStreetMap Foundation</a>.
+    </p>
 
-            <p>
-                Die Messwerte lassen sich auch über eine öffentliche Schnittstelle unter <code>/api</code> abrufen. Auch diese Abrufe landen mit IP-Adresse und aufgerufener Adresse in den Server-Protokollen. Die Schwesterseite uvindex.jetzt ruft die Schnittstelle direkt aus dem Browser ihrer Besucher auf und übergibt dabei die Koordinaten, die die Besucher dort freigegeben haben.
-            </p>
+    <h3>Programmierschnittstelle (API)</h3>
 
-            <h3>Statistik mit Matomo</h3>
+    <p>
+        Die Messwerte lassen sich auch über eine öffentliche Schnittstelle unter <code>/api</code> abrufen. Auch diese Abrufe landen mit IP-Adresse und aufgerufener Adresse in den Server-Protokollen. Die Schwesterseite uvindex.jetzt ruft die Schnittstelle direkt aus dem Browser ihrer Besucher auf und übergibt dabei die Koordinaten, die die Besucher dort freigegeben haben.
+    </p>
 
-            <p>
-                Ich zähle die Zugriffe mit der Software <a href="https://matomo.org/" rel="noopener">Matomo</a>. Sie läuft unter matomo.caldera.cc auf demselben Server. Daten gehen dabei an keinen Dritten. Matomo setzt bei mir keine Cookies. Erfasst werden die aufgerufene Adresse, Suchbegriffe der Orts- und Stationssuche, die auf der Karte gewählten Schadstoffe und Datenquellen, die zuvor besuchte Seite, Browser, Betriebssystem und Bildschirmgröße sowie die ungefähre Herkunftsregion. Die IP-Adresse wird vor dem Speichern um die letzten beiden Blöcke gekürzt. Koordinaten aus Standortabfragen entfernt Matomo vor dem Speichern aus den erfassten Adressen. Die Einstellung „Do Not Track“ deines Browsers wird beachtet. Die so gekürzten Daten speichere ich ohne feste Löschfrist. Rechtsgrundlage ist mein berechtigtes Interesse, die Nutzung der Seite auszuwerten (Art. 6 Abs. 1 lit. f DSGVO).
-            </p>
+    <h3>Statistik mit Matomo</h3>
 
-            <p>
-                Du kannst der Erfassung hier widersprechen. Der Widerspruch wird in einem Cookie in deinem Browser gespeichert, das nur diese Entscheidung enthält (§ 25 Abs. 2 Nr. 2 TDDDG).
-            </p>
+    <p>
+        Ich zähle die Zugriffe mit der Software <a href="https://matomo.org/" rel="noopener">Matomo</a>. Sie läuft unter matomo.caldera.cc auf demselben Server. Daten gehen dabei an keinen Dritten. Matomo setzt bei mir keine Cookies. Erfasst werden die aufgerufene Adresse, Suchbegriffe der Orts- und Stationssuche, die auf der Karte gewählten Schadstoffe und Datenquellen, die zuvor besuchte Seite, Browser, Betriebssystem und Bildschirmgröße sowie die ungefähre Herkunftsregion. Die IP-Adresse wird vor dem Speichern um die letzten beiden Blöcke gekürzt. Koordinaten aus Standortabfragen entfernt Matomo vor dem Speichern aus den erfassten Adressen. Die Einstellung „Do Not Track“ deines Browsers wird beachtet. Die so gekürzten Daten speichere ich ohne feste Löschfrist. Rechtsgrundlage ist mein berechtigtes Interesse, die Nutzung der Seite auszuwerten (Art. 6 Abs. 1 lit. f DSGVO).
+    </p>
 
-            <div id="matomo-opt-out"></div>
-            <script src="https://matomo.caldera.cc/index.php?module=CoreAdminHome&amp;action=optOutJS&amp;divId=matomo-opt-out&amp;language=auto&amp;showIntro=1" async></script>
+    <p>
+        Du kannst der Erfassung hier widersprechen. Der Widerspruch wird in einem Cookie in deinem Browser gespeichert, das nur diese Entscheidung enthält (§ 25 Abs. 2 Nr. 2 TDDDG).
+    </p>
 
-            <h3>Links zu anderen Seiten</h3>
+    <div id="matomo-opt-out"></div>
+    <script src="https://matomo.caldera.cc/index.php?module=CoreAdminHome&amp;action=optOutJS&amp;divId=matomo-opt-out&amp;language=auto&amp;showIntro=1" async></script>
 
-            <p>
-                Links zu den Datenquellen, zu GitHub und zu den Schwesterseiten sind gewöhnliche Verweise. Daten gehen erst an die jeweiligen Betreiber, wenn du einen solchen Link anklickst.
-            </p>
+    <h3>Links zu anderen Seiten</h3>
 
-            <h3>Deine Rechte</h3>
+    <p>
+        Links zu den Datenquellen, zu GitHub und zu den Schwesterseiten sind gewöhnliche Verweise. Daten gehen erst an die jeweiligen Betreiber, wenn du einen solchen Link anklickst.
+    </p>
 
-            <p>
-                Du hast das Recht auf Auskunft (Art. 15 DSGVO), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18) und Datenübertragbarkeit (Art. 20). Schreib mir dazu an die oben genannte E-Mail-Adresse.
-            </p>
+    <h3>Deine Rechte</h3>
 
-            <p>
-                <strong>Widerspruch (Art. 21 DSGVO):</strong> Soweit ich Daten auf Grundlage meines berechtigten Interesses verarbeite (Art. 6 Abs. 1 lit. f DSGVO), kannst du der Verarbeitung jederzeit aus Gründen widersprechen, die sich aus deiner besonderen Situation ergeben.
-            </p>
+    <p>
+        Du hast das Recht auf Auskunft (Art. 15 DSGVO), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18) und Datenübertragbarkeit (Art. 20). Schreib mir dazu an die oben genannte E-Mail-Adresse.
+    </p>
 
-            <p>
-                Du kannst dich außerdem bei einer Datenschutz-Aufsichtsbehörde beschweren (Art. 77 DSGVO). Für mich zuständig ist: Der Landesbeauftragte für den Datenschutz Niedersachsen, Prinzenstraße 5, 30159 Hannover, <a href="https://www.lfd.niedersachsen.de/" rel="noopener">www.lfd.niedersachsen.de</a>.
-            </p>
-        </div>
-    </div>
-</div>
+    <p>
+        <strong>Widerspruch (Art. 21 DSGVO):</strong> Soweit ich Daten auf Grundlage meines berechtigten Interesses verarbeite (Art. 6 Abs. 1 lit. f DSGVO), kannst du der Verarbeitung jederzeit aus Gründen widersprechen, die sich aus deiner besonderen Situation ergeben.
+    </p>
+
+    <p>
+        Du kannst dich außerdem bei einer Datenschutz-Aufsichtsbehörde beschweren (Art. 77 DSGVO). Für mich zuständig ist: Der Landesbeauftragte für den Datenschutz Niedersachsen, Prinzenstraße 5, 30159 Hannover, <a href="https://www.lfd.niedersachsen.de/" rel="noopener">www.lfd.niedersachsen.de</a>.
+    </p>
 {% endblock %}
