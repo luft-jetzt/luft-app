@@ -26,5 +26,9 @@
                 {% for city in cities %}<a href="{{ path('show_city', { citySlug: city.slug }) }}">{{ city.name }}</a>{% endfor %}
             </nav>
         {% endif %}
+        {% if showSilvesterLink|default(false) %}
+            {# Nur vom 31. Dezember bis Ende Januar, siehe SilvesterCalendar::isRunning(). #}
+            <a class="hinweislink" href="{{ path('silvester') }}">So viel Feinstaub bringt die Silvesternacht</a>
+        {% endif %}
     </div>
 {% endblock %}

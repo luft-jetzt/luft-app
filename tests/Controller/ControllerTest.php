@@ -2,7 +2,9 @@
 
 namespace App\Tests\Controller\Api;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\Clock\MockClock;
 
 class ControllerTest extends WebTestCase
 {
@@ -55,5 +57,26 @@ class ControllerTest extends WebTestCase
         $this->assertEquals(200, $client->getResponse()->getStatusCode());
         $this->assertSelectorTextContains('h1', 'Feinstaub an Silvester');
         $this->assertSelectorCount(24, '.sv-table tbody tr');
+    }
+
+    #[DataProvider('silvesterLinkProvider')]
+    public function testFrontpageLinksToSilvesterOnlyAroundNewYear(string $now, int $expectedLinks): void
+    {
+        $client = static::createClient();
+        static::getContainer()->set('clock', new MockClock($now, 'Europe/Berlin'));
+
+        $client->request('GET', '/');
+
+        $this->assertEquals(200, $client->getResponse()->getStatusCode());
+        $this->assertSelectorCount($expectedLinks, 'a[href="/silvester"]');
+    }
+
+    public static function silvesterLinkProvider(): array
+    {
+        return [
+            'Silvester' => ['2026-12-31 12:00:00', 1],
+            'Ende Januar' => ['2027-01-31 12:00:00', 1],
+            'Februar' => ['2027-02-01 12:00:00', 0],
+        ];
     }
 }

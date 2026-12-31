@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Air\SeoPage\SeoPage;
+use App\Air\Silvester\SilvesterCalendar;
 use App\Entity\City;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -10,7 +11,7 @@ class FrontpageController extends AbstractController
 {
     private const array FREQUENT_CITIES = ['Hamburg', 'Berlin', 'Köln', 'München'];
 
-    public function indexAction(SeoPage $seoPage): Response
+    public function indexAction(SeoPage $seoPage, SilvesterCalendar $silvesterCalendar): Response
     {
         $seoPage
             ->setStandardPreviewPhoto()
@@ -19,6 +20,7 @@ class FrontpageController extends AbstractController
 
         return $this->render('Atmosphaere/start.html.twig', [
             'cities' => $this->findFrequentCities(),
+            'showSilvesterLink' => $silvesterCalendar->isRunning($silvesterCalendar->getLatestYear()),
         ]);
     }
 

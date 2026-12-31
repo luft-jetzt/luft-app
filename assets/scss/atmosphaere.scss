@@ -238,6 +238,9 @@ a.zeile:active { opacity: .5; }
 .staedte { display: flex; flex-wrap: wrap; justify-content: space-between; margin-top: 12px; }
 .staedte a { display: flex; align-items: center; min-width: 44px; min-height: 44px; text-decoration: none; font-weight: 600; }
 .staedte a:active { opacity: .5; }
+// Zeitweiliger Hinweis unter den Städten (Silvester)
+.hinweislink { display: flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: 4px; }
+.hinweislink:active { opacity: .5; }
 .treffer { margin-top: 12px; }
 .treffer .zeile { cursor: pointer; }
 .treffer [aria-selected=true] { background: var(--mulde); box-shadow: 0 0 0 8px var(--mulde); border-radius: 4px; }
